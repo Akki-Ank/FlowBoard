@@ -1,0 +1,193 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------------------------------------------------------------------------
+   FlowBoard design tokens (docs/PRD.md §6 — "a quiet studio with the lights on")
+   Semantic CSS variables flip between themes; Tailwind maps them via @theme.
+--------------------------------------------------------------------------- */
+
+:root {
+  /* Light theme */
+  --background: #f7f7fc;
+  --foreground: #171928;
+  --card: #ffffff;
+  --card-foreground: #171928;
+  --popover: #ffffff;
+  --popover-foreground: #171928;
+  --muted: #ededf6;
+  --muted-foreground: #5d6070;
+  --subtle: #f1f1f9;
+  --border: #e3e3f0;
+  --input: #d8d8e8;
+  --primary: #6e62ff;
+  --primary-foreground: #ffffff;
+  --accent: #eeedff;
+  --accent-foreground: #4c40d9;
+  --destructive: #e5484d;
+  --destructive-foreground: #ffffff;
+  --ring: #6e62ff;
+  --aurora-a: #6e62ff;
+  --aurora-b: #37c8ff;
+  --aurora-c: #4ade80;
+  --warm: #ffb86b;
+  --glass: rgba(255, 255, 255, 0.65);
+  --glass-border: rgba(23, 25, 40, 0.08);
+  --shadow-color: 245 55% 35%;
+}
+
+.dark {
+  --background: #0b0d14;
+  --foreground: #e6e8f2;
+  --card: #12141d;
+  --card-foreground: #e6e8f2;
+  --popover: #161824;
+  --popover-foreground: #e6e8f2;
+  --muted: #1b1e2b;
+  --muted-foreground: #9a9db4;
+  --subtle: #151827;
+  --border: #232636;
+  --input: #2c3042;
+  --primary: #7c71ff;
+  --primary-foreground: #ffffff;
+  --accent: #201f36;
+  --accent-foreground: #b0a8ff;
+  --destructive: #ff6369;
+  --destructive-foreground: #ffffff;
+  --ring: #7c71ff;
+  --glass: rgba(18, 20, 29, 0.6);
+  --glass-border: rgba(230, 232, 242, 0.08);
+  --shadow-color: 245 60% 3%;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle: var(--subtle);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-ring: var(--ring);
+  --color-aurora-a: var(--aurora-a);
+  --color-aurora-b: var(--aurora-b);
+  --color-aurora-c: var(--aurora-c);
+  --color-warm: var(--warm);
+
+  --font-display: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+
+  --shadow-soft: 0 2px 8px -2px hsl(var(--shadow-color) / 0.12), 0 8px 24px -4px hsl(var(--shadow-color) / 0.12);
+  --shadow-lifted: 0 4px 16px -4px hsl(var(--shadow-color) / 0.2), 0 16px 48px -8px hsl(var(--shadow-color) / 0.22);
+
+  --animate-marquee: marquee 36s linear infinite;
+  --animate-shimmer: shimmer 1.8s ease-in-out infinite;
+  --animate-float: float 7s ease-in-out infinite;
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-14px) rotate(2deg); }
+  }
+}
+
+/* Base ---------------------------------------------------------------- */
+
+* {
+  border-color: var(--color-border);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-primary) 30%, transparent);
+}
+
+/* Focus visibility (WCAG) — a clear ring everywhere, never removed. */
+:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Scrollbars that match the surface. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--color-muted-foreground) 35%, transparent) transparent;
+}
+
+/* Utility: glass panel used across marketing + app chrome. */
+.glass {
+  background: var(--glass);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  border: 1px solid var(--glass-border);
+}
+
+/* Utility: aurora gradient text for headings. */
+.aurora-text {
+  background: linear-gradient(100deg, var(--aurora-a), var(--aurora-b) 55%, var(--aurora-c));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Utility: skeleton shimmer for branded loading states. */
+.skeleton-shimmer {
+  background: linear-gradient(
+    100deg,
+    var(--color-muted) 40%,
+    color-mix(in srgb, var(--color-muted-foreground) 14%, var(--color-muted)) 50%,
+    var(--color-muted) 60%
+  );
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+}
+
+/* Respect reduced motion globally — kills our keyframe utilities too. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
