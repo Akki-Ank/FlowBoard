@@ -8,9 +8,11 @@ import { logger } from "./lib/logger";
 import { prisma } from "./lib/prisma";
 import { closeRedis } from "./lib/redis";
 import { startCleanupJob } from "./lib/cleanup";
+import { createGateway } from "./sockets/gateway";
 
 const app = createApp();
 const server = http.createServer(app);
+const io = createGateway(server);
 
 startCleanupJob();
 
@@ -20,6 +22,7 @@ server.listen(env.PORT, () => {
 
 async function shutdown(signal: string): Promise<void> {
   logger.info(`${signal} received — shutting down gracefully`);
+  io.disconnectSockets(true);
   server.close(async () => {
     try {
       await prisma.$disconnect();

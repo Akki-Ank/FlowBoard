@@ -48,6 +48,10 @@ export async function applyOps(boardId: string, userId: string, ops: BoardOp[]):
       switch (op.kind) {
         case "create": {
           const { id, data, ...rest } = op.object;
+          // Object ids are globally unique; refuse to touch an id that
+          // belongs to another board (cross-board write protection).
+          const owner = await tx.boardObject.findUnique({ where: { id }, select: { boardId: true } });
+          if (owner && owner.boardId !== boardId) break;
           await tx.boardObject.upsert({
             where: { id },
             create: {
