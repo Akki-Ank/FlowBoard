@@ -1,0 +1,18 @@
+{
+  "name": "flowboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Premium collaborative whiteboard platform — infinite canvas, realtime multiplayer, workspaces.",
+  "author": "FlowBoard",
+  "license": "MIT",
+  "packageManager": "pnpm@11.10.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @flowboard/api --filter @flowboard/web dev",
+    "build": "pnpm --filter @flowboard/shared build && pnpm --filter @flowboard/api build && pnpm --filter @flowboard/web build",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck"
+  }
+}
