@@ -31,8 +31,9 @@ Thumbs.db
 # Test / coverage
 coverage/
 
-# Prisma
+# Prisma / local database
 apps/api/prisma/*.db
+apps/api/.pgdata/
 
 # Vercel
 .vercel/

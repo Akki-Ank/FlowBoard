@@ -27,6 +27,18 @@ export interface UserPreferences {
   };
 }
 
+export const DEFAULT_USER_PREFERENCES: UserPreferences = {
+  theme: "system",
+  reducedMotion: false,
+  language: "en",
+  notifications: {
+    mentions: true,
+    comments: true,
+    invites: true,
+    workspaceActivity: true,
+  },
+};
+
 export interface PublicUser {
   id: string;
   name: string;
