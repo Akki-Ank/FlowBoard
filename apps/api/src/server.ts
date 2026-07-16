@@ -7,9 +7,12 @@ import { env } from "./config/env";
 import { logger } from "./lib/logger";
 import { prisma } from "./lib/prisma";
 import { closeRedis } from "./lib/redis";
+import { startCleanupJob } from "./lib/cleanup";
 
 const app = createApp();
 const server = http.createServer(app);
+
+startCleanupJob();
 
 server.listen(env.PORT, () => {
   logger.info(`FlowBoard API listening on :${env.PORT} (${env.NODE_ENV})`);
