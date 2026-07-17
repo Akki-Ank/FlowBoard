@@ -9,7 +9,9 @@ import {
   updateProfileSchema,
 } from "@flowboard/shared";
 import { requireAuth, callerId } from "../../middleware/auth";
+import { uploadLimiter } from "../../middleware/rateLimit";
 import { validate } from "../../middleware/validate";
+import { signUpload } from "../../lib/cloudinary";
 import * as service from "./users.service";
 
 export const usersRouter: Router = Router();
@@ -17,6 +19,12 @@ usersRouter.use(requireAuth);
 
 usersRouter.get("/me", async (req, res) => {
   res.json(await service.getMe(callerId(req)));
+});
+
+// Personal avatar/banner uploads aren't workspace content, so they get
+// their own signed-upload endpoint instead of the workspace files one.
+usersRouter.post("/me/avatar/sign", uploadLimiter, (req, res) => {
+  res.json({ upload: signUpload(`user-${callerId(req)}`) });
 });
 
 usersRouter.patch("/me", validate(updateProfileSchema), async (req, res) => {

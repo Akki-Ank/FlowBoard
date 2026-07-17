@@ -40,11 +40,12 @@ async function api(token, method, path, body) {
 }
 
 async function makeUser(name) {
-  const { json } = await api(null, "POST", "/auth/register", {
+  const { status, json } = await api(null, "POST", "/auth/register", {
     name,
     email: `${name}+${Date.now()}@rt.test`,
     password: "Realtime!Pass1",
   });
+  if (status !== 201) throw new Error(`register(${name}) failed with ${status}: ${JSON.stringify(json)}`);
   return { token: json.accessToken, id: json.user.id };
 }
 

@@ -97,7 +97,7 @@ const dupId = r.json.board.id;
 // bulk objects (import)
 r = await api(alice.token, "PUT", `/boards/${dupId}/objects`, {
   objects: [
-    { id: "obj_smoke_00000001", type: "STICKY", x: 0, y: 0, zIndex: 1, data: { text: "imported", color: "#FDE68A" } },
+    { id: `obj_smoke_${Date.now()}`, type: "STICKY", x: 0, y: 0, zIndex: 1, data: { text: "imported", color: "#FDE68A" } },
   ],
 });
 check("bulk replace objects", r.status === 200 && r.json.objects.length === 1);
