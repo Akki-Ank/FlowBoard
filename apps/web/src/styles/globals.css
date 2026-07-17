@@ -10,21 +10,21 @@
 
 :root {
   /* Light theme */
-  --background: #f7f7fc;
-  --foreground: #171928;
+  --background: #f8f7fd;
+  --foreground: #12131d;
   --card: #ffffff;
-  --card-foreground: #171928;
+  --card-foreground: #12131d;
   --popover: #ffffff;
-  --popover-foreground: #171928;
-  --muted: #ededf6;
-  --muted-foreground: #5d6070;
-  --subtle: #f1f1f9;
-  --border: #e3e3f0;
-  --input: #d8d8e8;
+  --popover-foreground: #12131d;
+  --muted: #eeedf7;
+  --muted-foreground: #4b4d63;
+  --subtle: #f2f1fa;
+  --border: #e2e1f0;
+  --input: #d3d2e6;
   --primary: #6e62ff;
   --primary-foreground: #ffffff;
-  --accent: #eeedff;
-  --accent-foreground: #4c40d9;
+  --accent: #ece9ff;
+  --accent-foreground: #4a3dd6;
   --destructive: #e5484d;
   --destructive-foreground: #ffffff;
   --ring: #6e62ff;
