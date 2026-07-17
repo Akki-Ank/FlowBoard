@@ -34,6 +34,37 @@ export function formatBytes(bytes: number): string {
   return `${value.toFixed(value >= 10 ? 0 : 1)} ${unit}`;
 }
 
+/** Trailing-edge throttle: at most one call per `ms`, always firing the latest args. */
+export function throttle<Args extends unknown[]>(fn: (...args: Args) => void, ms: number): (...args: Args) => void {
+  let last = 0;
+  let timeout: ReturnType<typeof setTimeout> | null = null;
+  let pendingArgs: Args | null = null;
+
+  const run = (args: Args): void => {
+    last = Date.now();
+    fn(...args);
+  };
+
+  return (...args: Args) => {
+    const remaining = ms - (Date.now() - last);
+    if (remaining <= 0) {
+      if (timeout) {
+        clearTimeout(timeout);
+        timeout = null;
+      }
+      run(args);
+    } else {
+      pendingArgs = args;
+      if (!timeout) {
+        timeout = setTimeout(() => {
+          timeout = null;
+          if (pendingArgs) run(pendingArgs);
+        }, remaining);
+      }
+    }
+  };
+}
+
 /** Initials for avatar fallbacks: "Ada Lovelace" → "AL". */
 export function initials(name: string): string {
   return name
