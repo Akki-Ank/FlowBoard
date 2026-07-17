@@ -1,0 +1,29 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="flowboard-aurora" x1="72" y1="72" x2="440" y2="440" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6E62FF"/>
+      <stop offset="60%" stop-color="#37C8FF"/>
+      <stop offset="100%" stop-color="#4ADE80"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="165" fill="url(#flowboard-aurora)"/>
+
+  <g transform="translate(85.33 85.33) scale(14.222)">
+    <path
+      d="M3 15c3.5 0 4.5-6 8-6s4.5 6 8 6"
+      stroke="white"
+      stroke-width="2.6"
+      stroke-linecap="round"
+      fill="none"
+    />
+    <path
+      d="M3 9c3.5 0 4.5 6 8 6s4.5-6 8-6"
+      stroke="white"
+      stroke-width="2.6"
+      stroke-linecap="round"
+      fill="none"
+      opacity="0.55"
+    />
+  </g>
+</svg>
