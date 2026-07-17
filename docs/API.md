@@ -31,6 +31,7 @@ Pagination: `?cursor=<id>&limit=<n≤100>` → `{ items, nextCursor }`.
 | GET | `/users/me/export` | full account data JSON download |
 | DELETE | `/users/me` | `{ password? }` — delete account |
 | GET | `/users/me/oauth` | connected accounts; DELETE `/users/me/oauth/:provider` to unlink |
+| POST | `/users/me/avatar/sign` | Cloudinary signed upload params for a personal avatar/banner (not workspace content, so no membership needed) |
 
 ## Workspaces (`/workspaces`) 🔒
 

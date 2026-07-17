@@ -161,7 +161,12 @@ check("cycle move rejected", r.status === 400);
 r = await api(alice.token, "GET", `/workspaces/${ws.id}/files?folderId=${folder.id}`);
 check("folder listing with breadcrumb", r.status === 200 && r.json.breadcrumb.length === 1 && r.json.folders.length === 1);
 r = await api(alice.token, "POST", `/workspaces/${ws.id}/files/sign`, { filename: "x.png", mimeType: "image/png", sizeBytes: 1000 });
-check("sign upload returns 503 without Cloudinary", r.status === 503);
+// Cloudinary is optional: 503 UPLOADS_DISABLED when unset, a real signed payload when configured.
+check(
+  "sign upload responds per Cloudinary config",
+  r.status === 503 ? r.json.error?.code === "UPLOADS_DISABLED" : r.status === 200 && Boolean(r.json.upload?.signature),
+  `status=${r.status}`,
+);
 
 // --- search ----------------------------------------------------------------------
 r = await api(alice.token, "GET", `/search?q=retro`);
