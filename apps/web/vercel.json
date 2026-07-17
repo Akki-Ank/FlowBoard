@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "installCommand": "echo 'Install handled by buildCommand (workspace deps need the monorepo root)'",
+  "buildCommand": "cd ../.. && pnpm install --frozen-lockfile && pnpm --filter @flowboard/shared build && pnpm --filter @flowboard/web build",
+  "outputDirectory": ".next"
+}

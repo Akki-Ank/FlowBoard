@@ -1,0 +1,62 @@
+# Render Blueprint for apps/api — see docs/DEPLOYMENT.md §3.
+# Deploy: Render dashboard → New → Blueprint → point at this repo.
+services:
+  - type: web
+    name: flowboard-api
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @flowboard/shared build && pnpm --filter @flowboard/api build
+    preDeployCommand: pnpm --filter @flowboard/api db:deploy
+    startCommand: pnpm --filter @flowboard/api start
+    healthCheckPath: /readyz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "10000"
+      # Neon pooled connection string.
+      - key: DATABASE_URL
+        sync: false
+      # Neon direct (non-pooled) connection string — used for migrations.
+      - key: DIRECT_URL
+        sync: false
+      # Upstash rediss:// URL.
+      - key: REDIS_URL
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      # Leave unset unless the web + api share a parent domain.
+      - key: COOKIE_DOMAIN
+        sync: false
+      - key: WEB_URL
+        sync: false
+      - key: API_URL
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GITHUB_CLIENT_ID
+        sync: false
+      - key: GITHUB_CLIENT_SECRET
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      # Optional — emails log to console when unset.
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        value: "FlowBoard <no-reply@flowboard.app>"
