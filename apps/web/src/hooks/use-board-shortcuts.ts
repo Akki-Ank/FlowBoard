@@ -3,9 +3,9 @@
 /** Keyboard shortcuts for the board: tool switching, undo/redo, delete, duplicate, nudge. */
 import { useEffect } from "react";
 import type { BoardOp } from "@flowboard/shared";
-import { duplicateObjects } from "@/lib/board-ops";
-import { isLineLike } from "@/lib/board-geometry";
 import { useBoardStore, type BoardTool } from "@/stores/board-store";
+import { isLineLike } from "@/utils/board-geometry";
+import { duplicateObjects } from "@/utils/board-ops";
 
 const TOOL_KEYS: Record<string, BoardTool> = {
   v: "select",
@@ -90,9 +90,19 @@ export function useBoardShortcuts({
               ? {
                   kind: "update" as const,
                   id: object.id,
-                  patch: { data: { points: (object.data.points ?? []).map((v, i) => v + (i % 2 === 0 ? dx : dy)) } },
+                  patch: {
+                    data: {
+                      points: (object.data.points ?? []).map((v, i) =>
+                        i % 2 === 0 ? v + dx : v + dy,
+                      ),
+                    },
+                  },
                 }
-              : { kind: "update" as const, id: object.id, patch: { x: object.x + dx, y: object.y + dy } },
+              : {
+                  kind: "update" as const,
+                  id: object.id,
+                  patch: { x: object.x + dx, y: object.y + dy },
+                },
           );
         sendOps(ops);
         return;

@@ -4,34 +4,33 @@ import { use, useState } from "react";
 import { LayoutGrid, Plus } from "lucide-react";
 import { can } from "@flowboard/shared";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/dashboard/empty-state";
 import { WorkspaceCardSkeleton } from "@/components/dashboard/workspace-card-skeleton";
+import { Button } from "@/components/ui/button";
 import { BoardCard } from "@/components/workspace/board-card";
 import { CreateBoardDialog } from "@/components/workspace/create-board-dialog";
+import { useDuplicateBoard, useTrashBoard, useWorkspaceBoards } from "@/hooks/use-boards";
 import { useWorkspace } from "@/hooks/use-workspace";
-import { useWorkspaceBoards } from "@/hooks/use-boards";
-import { api, apiErrorMessage } from "@/lib/api";
-import { useQueryClient } from "@tanstack/react-query";
+import { apiErrorMessage } from "@/services/api";
 
-export default function WorkspaceBoardsPage({ params }: { params: Promise<{ workspaceId: string }> }) {
+export default function WorkspaceBoardsPage({
+  params,
+}: {
+  params: Promise<{ workspaceId: string }>;
+}) {
   const { workspaceId } = use(params);
   const { data: workspace } = useWorkspace(workspaceId);
   const { data: boards, isLoading } = useWorkspaceBoards(workspaceId);
+  const duplicateBoard = useDuplicateBoard(workspaceId);
+  const trashBoard = useTrashBoard(workspaceId);
   const [createOpen, setCreateOpen] = useState(false);
-  const queryClient = useQueryClient();
 
   if (!workspace) return null;
   const canEdit = can(workspace.myRole, "board.create");
 
-  const invalidate = (): void => {
-    void queryClient.invalidateQueries({ queryKey: ["boards", workspaceId] });
-  };
-
   const onDuplicate = async (boardId: string): Promise<void> => {
     try {
-      await api.post(`/boards/${boardId}/duplicate`);
-      invalidate();
+      await duplicateBoard.mutateAsync(boardId);
       toast.success("Board duplicated");
     } catch (error) {
       toast.error(apiErrorMessage(error));
@@ -40,8 +39,7 @@ export default function WorkspaceBoardsPage({ params }: { params: Promise<{ work
 
   const onDelete = async (boardId: string): Promise<void> => {
     try {
-      await api.delete(`/boards/${boardId}`);
-      invalidate();
+      await trashBoard.mutateAsync(boardId);
       toast.success("Board moved to trash");
     } catch (error) {
       toast.error(apiErrorMessage(error));
@@ -70,7 +68,11 @@ export default function WorkspaceBoardsPage({ params }: { params: Promise<{ work
         <EmptyState
           icon={LayoutGrid}
           title="No boards yet"
-          description={canEdit ? "Create your first board to start sketching ideas together." : "Ask an editor to create the first board."}
+          description={
+            canEdit
+              ? "Create your first board to start sketching ideas together."
+              : "Ask an editor to create the first board."
+          }
           action={
             canEdit ? (
               <Button size="sm" onClick={() => setCreateOpen(true)}>

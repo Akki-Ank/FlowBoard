@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils";
 
 /** FlowBoard brand mark — an aurora "flow ribbon" in a rounded square. */
 export function LogoMark({ className }: { className?: string }) {

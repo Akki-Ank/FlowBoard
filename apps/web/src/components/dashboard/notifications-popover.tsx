@@ -13,7 +13,7 @@ import {
   useNotificationSocket,
   useUnreadCount,
 } from "@/hooks/use-notifications";
-import { timeAgo } from "@/lib/utils";
+import { timeAgo } from "@/utils";
 
 export function NotificationsPopover() {
   useNotificationSocket();

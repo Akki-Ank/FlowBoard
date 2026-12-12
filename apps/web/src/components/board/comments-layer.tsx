@@ -12,7 +12,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
-import { cn, initials, timeAgo } from "@/lib/utils";
+import { cn, initials, timeAgo } from "@/utils";
 import {
   useComments,
   useCreateComment,

@@ -4,7 +4,7 @@
  * this canvas + their selection).
  */
 import { collaboratorColor, REALTIME_TUNING, type BoardPresence, type PresenceUser } from "@flowboard/shared";
-import { kv } from "../lib/redis";
+import { kv } from "../utils/redis";
 
 const TTL = REALTIME_TUNING.presenceTtlSeconds;
 

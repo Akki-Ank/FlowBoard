@@ -6,17 +6,18 @@ import express from "express";
 import helmet from "helmet";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import { JSON_BODY_LIMIT } from "./config/constants";
 import { env } from "./config/env";
-import { globalLimiter } from "./middleware/rateLimit";
-import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
-import { prisma } from "./lib/prisma";
-import { pingRedis } from "./lib/redis";
+import { errorHandler, notFoundHandler } from "./middleware/error-handler";
+import { globalLimiter } from "./middleware/rate-limit";
 import { apiRouter } from "./routes";
+import { prisma } from "./utils/prisma";
+import { pingRedis } from "./utils/redis";
+import { sendSuccess } from "./utils/response";
 
 export function createApp(): express.Express {
   const app = express();
 
-  // Render/Vercel sit behind proxies — needed for correct req.ip and secure cookies.
   app.set("trust proxy", 1);
   app.disable("x-powered-by");
 
@@ -28,26 +29,27 @@ export function createApp(): express.Express {
       methods: ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
     }),
   );
-  app.use(express.json({ limit: "2mb" }));
+  app.use(express.json({ limit: JSON_BODY_LIMIT }));
   app.use(cookieParser());
   app.use(globalLimiter);
 
-  // Liveness — the process is up.
   app.get("/healthz", (_req, res) => {
-    res.json({ ok: true, uptime: process.uptime() });
+    sendSuccess(res, { ok: true, uptime: process.uptime() }, "Healthy");
   });
 
-  // Readiness — dependencies are reachable.
   app.get("/readyz", async (_req, res) => {
     try {
       await prisma.$queryRaw`SELECT 1`;
       const redisOk = await pingRedis();
       if (!redisOk) throw new Error("redis unreachable");
-      res.json({ ok: true });
+      sendSuccess(res, { ok: true }, "Ready");
     } catch (error) {
+      const message = error instanceof Error ? error.message : "dependency check failed";
       res.status(503).json({
-        ok: false,
-        error: error instanceof Error ? error.message : "dependency check failed",
+        success: false,
+        data: null,
+        message,
+        error: { code: "NOT_READY", message },
       });
     }
   });

@@ -1,19 +1,14 @@
 "use client";
 
-/** Board data hooks — workspace-scoped list/create, board detail reads. */
+/** Board data hooks — workspace-scoped list/create, board detail, mutations, versions. */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { BoardDetail, BoardObject, BoardSummary, BoardVersionInfo, CreateBoardInput } from "@flowboard/shared";
-import { api } from "@/lib/api";
+import type { CreateBoardInput } from "@flowboard/shared";
+import { boardsApi } from "@/services/api";
 
 export function useWorkspaceBoards(workspaceId: string, filter: "active" | "trash" = "active") {
   return useQuery({
     queryKey: ["boards", workspaceId, filter],
-    queryFn: async () => {
-      const { data } = await api.get<{ boards: BoardSummary[] }>(`/workspaces/${workspaceId}/boards`, {
-        params: { filter },
-      });
-      return data.boards;
-    },
+    queryFn: () => boardsApi.listByWorkspace(workspaceId, filter),
     enabled: Boolean(workspaceId),
   });
 }
@@ -21,10 +16,27 @@ export function useWorkspaceBoards(workspaceId: string, filter: "active" | "tras
 export function useCreateBoard(workspaceId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (input: CreateBoardInput) => {
-      const { data } = await api.post<{ board: BoardSummary }>(`/workspaces/${workspaceId}/boards`, input);
-      return data.board;
+    mutationFn: (input: CreateBoardInput) => boardsApi.create(workspaceId, input),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["boards", workspaceId] });
     },
+  });
+}
+
+export function useDuplicateBoard(workspaceId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (boardId: string) => boardsApi.duplicate(boardId),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["boards", workspaceId] });
+    },
+  });
+}
+
+export function useTrashBoard(workspaceId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (boardId: string) => boardsApi.trash(boardId),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["boards", workspaceId] });
     },
@@ -34,10 +46,7 @@ export function useCreateBoard(workspaceId: string) {
 export function useBoard(boardId: string) {
   return useQuery({
     queryKey: ["board", boardId],
-    queryFn: async () => {
-      const { data } = await api.get<{ board: BoardDetail }>(`/boards/${boardId}`);
-      return data.board;
-    },
+    queryFn: () => boardsApi.get(boardId),
     enabled: Boolean(boardId),
   });
 }
@@ -45,10 +54,7 @@ export function useBoard(boardId: string) {
 export function useRenameBoard(boardId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (title: string) => {
-      const { data } = await api.patch<{ board: BoardDetail }>(`/boards/${boardId}`, { title });
-      return data.board;
-    },
+    mutationFn: (title: string) => boardsApi.rename(boardId, title),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["board", boardId] });
     },
@@ -58,10 +64,7 @@ export function useRenameBoard(boardId: string) {
 export function useBoardVersions(boardId: string) {
   return useQuery({
     queryKey: ["board-versions", boardId],
-    queryFn: async () => {
-      const { data } = await api.get<{ versions: BoardVersionInfo[] }>(`/boards/${boardId}/versions`);
-      return data.versions;
-    },
+    queryFn: () => boardsApi.listVersions(boardId),
     enabled: Boolean(boardId),
   });
 }
@@ -69,9 +72,7 @@ export function useBoardVersions(boardId: string) {
 export function useCreateBoardVersion(boardId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (label?: string) => {
-      await api.post(`/boards/${boardId}/versions`, { label });
-    },
+    mutationFn: (label?: string) => boardsApi.createVersion(boardId, label),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["board-versions", boardId] }),
   });
 }
@@ -79,10 +80,7 @@ export function useCreateBoardVersion(boardId: string) {
 export function useRestoreBoardVersion(boardId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (versionId: string) => {
-      const { data } = await api.post<{ objects: BoardObject[] }>(`/boards/${boardId}/versions/${versionId}/restore`);
-      return data.objects;
-    },
+    mutationFn: (versionId: string) => boardsApi.restoreVersion(boardId, versionId),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["board-versions", boardId] });
     },

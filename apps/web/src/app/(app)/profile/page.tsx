@@ -12,34 +12,26 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { apiErrorMessage } from "@/lib/api";
-import { initials } from "@/lib/utils";
-import { uploadToCloudinary } from "@/hooks/use-files";
-import { signAvatarUpload, useMe, useUpdateProfile } from "@/hooks/use-profile";
+import { useMe, useUpdateProfile } from "@/hooks/use-profile";
+import { apiErrorMessage, filesApi, usersApi } from "@/services/api";
+import { initials } from "@/utils";
+import { pickImageFile } from "@/utils/image-picker";
 
 function useImageUpload(onUploaded: (url: string) => void) {
   const [uploading, setUploading] = useState(false);
   const pick = (): void => {
-    const input = document.createElement("input");
-    input.type = "file";
-    input.accept = "image/*";
-    input.onchange = () => {
-      const file = input.files?.[0];
-      if (!file) return;
+    pickImageFile(async (file) => {
       setUploading(true);
-      void (async () => {
-        try {
-          const upload = await signAvatarUpload();
-          const result = await uploadToCloudinary(file, upload);
-          onUploaded(result.url);
-        } catch (error) {
-          toast.error(apiErrorMessage(error));
-        } finally {
-          setUploading(false);
-        }
-      })();
-    };
-    input.click();
+      try {
+        const upload = await usersApi.signAvatarUpload();
+        const result = await filesApi.uploadToCloudinary(file, upload);
+        onUploaded(result.url);
+      } catch (error) {
+        toast.error(apiErrorMessage(error));
+      } finally {
+        setUploading(false);
+      }
+    });
   };
   return { pick, uploading };
 }
@@ -100,7 +92,11 @@ export default function ProfilePage() {
             aria-label="Change banner image"
           >
             <span className="flex items-center gap-1.5 rounded-full bg-black/50 px-3 py-1.5 text-xs font-medium text-white opacity-0 transition-opacity group-hover:opacity-100">
-              {bannerUpload.uploading ? <Loader2 className="size-3.5 animate-spin" /> : <Camera className="size-3.5" />}
+              {bannerUpload.uploading ? (
+                <Loader2 className="size-3.5 animate-spin" />
+              ) : (
+                <Camera className="size-3.5" />
+              )}
               Change banner
             </span>
           </button>
@@ -138,12 +134,21 @@ export default function ProfilePage() {
               <div className="space-y-1.5">
                 <Label htmlFor="profile-name">Name</Label>
                 <Input id="profile-name" aria-invalid={Boolean(errors.name)} {...register("name")} />
-                <p className="min-h-[1.1rem] text-xs text-destructive">{errors.name?.message ?? ""}</p>
+                <p className="min-h-[1.1rem] text-xs text-destructive">
+                  {errors.name?.message ?? ""}
+                </p>
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="profile-bio">Bio</Label>
-                <Textarea id="profile-bio" rows={3} placeholder="Say something about yourself…" {...register("bio")} />
-                <p className="min-h-[1.1rem] text-xs text-destructive">{errors.bio?.message ?? ""}</p>
+                <Textarea
+                  id="profile-bio"
+                  rows={3}
+                  placeholder="Say something about yourself…"
+                  {...register("bio")}
+                />
+                <p className="min-h-[1.1rem] text-xs text-destructive">
+                  {errors.bio?.message ?? ""}
+                </p>
               </div>
               <Button type="submit" loading={updateProfile.isPending} disabled={!isDirty}>
                 Save changes

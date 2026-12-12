@@ -5,7 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Archive, Clock, Search, Star, Trash2 } from "lucide-react";
 import { Logo } from "@/components/common/logo";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils";
 import { useUiStore } from "@/stores/ui-store";
 
 const PIN_ICON_PATH = "M16 3l5 5-5.5 5.5L17 16l-5 5-1-5-5.5.5L11 11 6 6l5-1 3-2z";

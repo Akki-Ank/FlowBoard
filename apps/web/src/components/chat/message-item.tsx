@@ -12,7 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { cn, timeAgo } from "@/lib/utils";
+import { cn, timeAgo } from "@/utils";
 
 const QUICK_REACTIONS = ["👍", "🎉", "❤️", "😂", "👀"];
 

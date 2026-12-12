@@ -2,7 +2,7 @@
 
 import { forwardRef, type ComponentPropsWithoutRef, type ElementRef } from "react";
 import * as AvatarPrimitive from "@radix-ui/react-avatar";
-import { cn, initials } from "@/lib/utils";
+import { cn, initials } from "@/utils";
 
 const Avatar = forwardRef<
   ElementRef<typeof AvatarPrimitive.Root>,

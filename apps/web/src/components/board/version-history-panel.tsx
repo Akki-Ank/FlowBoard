@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { UserAvatar } from "@/components/ui/avatar";
-import { timeAgo } from "@/lib/utils";
+import { timeAgo } from "@/utils";
 import { useBoardVersions, useCreateBoardVersion, useRestoreBoardVersion } from "@/hooks/use-boards";
 import { useBoardStore } from "@/stores/board-store";
 

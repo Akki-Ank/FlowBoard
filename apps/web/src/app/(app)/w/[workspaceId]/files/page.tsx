@@ -5,20 +5,18 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronRight, FolderOpen, FolderPlus, Loader2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { can } from "@flowboard/shared";
-import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/dashboard/empty-state";
 import { CreateFolderDialog } from "@/components/files/create-folder-dialog";
 import { FileAssetTile, FolderTile } from "@/components/files/file-tile";
-import { useWorkspace } from "@/hooks/use-workspace";
+import { Button } from "@/components/ui/button";
 import {
-  signUpload,
-  uploadToCloudinary,
   useConfirmUpload,
   useDeleteFile,
   useDeleteFolder,
   useFolderContents,
 } from "@/hooks/use-files";
-import { apiErrorMessage } from "@/lib/api";
+import { useWorkspace } from "@/hooks/use-workspace";
+import { apiErrorMessage, filesApi } from "@/services/api";
 
 function FilesContent({ workspaceId }: { workspaceId: string }) {
   const { data: workspace } = useWorkspace(workspaceId);
@@ -47,8 +45,8 @@ function FilesContent({ workspaceId }: { workspaceId: string }) {
     let blocked = false;
     for (const file of Array.from(files)) {
       try {
-        const upload = await signUpload(workspaceId, file);
-        const result = await uploadToCloudinary(file, upload);
+        const upload = await filesApi.signUpload(workspaceId, file);
+        const result = await filesApi.uploadToCloudinary(file, upload);
         await confirmUpload.mutateAsync({
           name: file.name,
           mimeType: file.type || "application/octet-stream",
@@ -103,7 +101,12 @@ function FilesContent({ workspaceId }: { workspaceId: string }) {
               <FolderPlus className="size-4" />
               New folder
             </Button>
-            <Button size="sm" variant="aurora" loading={uploading} onClick={() => fileInputRef.current?.click()}>
+            <Button
+              size="sm"
+              variant="aurora"
+              loading={uploading}
+              onClick={() => fileInputRef.current?.click()}
+            >
               <Upload className="size-4" />
               Upload
             </Button>
@@ -129,11 +132,15 @@ function FilesContent({ workspaceId }: { workspaceId: string }) {
         <EmptyState
           icon={FolderOpen}
           title="This folder is empty"
-          description={canManage ? "Drag files in, or use Upload to add your first file." : "No files here yet."}
+          description={
+            canManage ? "Drag files in, or use Upload to add your first file." : "No files here yet."
+          }
           className={dragOver ? "border-primary bg-accent/40" : undefined}
         />
       ) : (
-        <div className={`grid grid-cols-2 gap-3 rounded-xl sm:grid-cols-4 lg:grid-cols-6 ${dragOver ? "outline-dashed outline-2 outline-primary" : ""}`}>
+        <div
+          className={`grid grid-cols-2 gap-3 rounded-xl sm:grid-cols-4 lg:grid-cols-6 ${dragOver ? "outline-dashed outline-2 outline-primary" : ""}`}
+        >
           {data.folders.map((folder) => (
             <FolderTile
               key={folder.id}
@@ -143,12 +150,21 @@ function FilesContent({ workspaceId }: { workspaceId: string }) {
             />
           ))}
           {data.files.map((file) => (
-            <FileAssetTile key={file.id} file={file} onDelete={() => deleteFile.mutate(file.id)} />
+            <FileAssetTile
+              key={file.id}
+              file={file}
+              onDelete={() => deleteFile.mutate(file.id)}
+            />
           ))}
         </div>
       )}
 
-      <CreateFolderDialog workspaceId={workspaceId} folderId={folderId} open={createFolderOpen} onOpenChange={setCreateFolderOpen} />
+      <CreateFolderDialog
+        workspaceId={workspaceId}
+        folderId={folderId}
+        open={createFolderOpen}
+        onOpenChange={setCreateFolderOpen}
+      />
     </main>
   );
 }

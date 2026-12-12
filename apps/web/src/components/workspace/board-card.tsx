@@ -12,7 +12,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { timeAgo } from "@/lib/utils";
+import { timeAgo } from "@/utils";
 
 interface BoardCardProps {
   board: BoardSummary;

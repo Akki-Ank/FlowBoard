@@ -2,25 +2,25 @@
 
 /**
  * Joins a board's socket room, hydrates the live object set, relays local
- * edits/cursor/selection over the wire, and merges remote ops into
- * `boardStore`. One instance per mounted board page.
+ * edits/cursor/selection over the wire, and merges remote ops into `boardStore`.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { BoardObject, BoardOp, ServerToClientEvents } from "@flowboard/shared";
+import type { BoardOp, ServerToClientEvents } from "@flowboard/shared";
 import { REALTIME_TUNING } from "@flowboard/shared";
-import { api } from "@/lib/api";
-import { getSocket } from "@/lib/socket";
-import { throttle } from "@/lib/utils";
+import { boardsApi } from "@/services/api";
+import { getSocket } from "@/services/socket/client";
 import { useAuthStore } from "@/stores/auth-store";
 import { useBoardStore } from "@/stores/board-store";
 import { usePresenceStore } from "@/stores/presence-store";
+import { throttle } from "@/utils";
 
 export type BoardConnectionStatus = "connecting" | "ready" | "error";
 
 export function useBoardSocket(boardId: string) {
   const [readyForBoard, setReadyForBoard] = useState<string | null>(null);
   const [errorForBoard, setErrorForBoard] = useState<string | null>(null);
-  const status: BoardConnectionStatus = errorForBoard === boardId ? "error" : readyForBoard === boardId ? "ready" : "connecting";
+  const status: BoardConnectionStatus =
+    errorForBoard === boardId ? "error" : readyForBoard === boardId ? "ready" : "connecting";
   const currentUserId = useAuthStore((state) => state.user?.id);
   const hydrate = useBoardStore((state) => state.hydrate);
   const commit = useBoardStore((state) => state.commit);
@@ -40,11 +40,11 @@ export function useBoardSocket(boardId: string) {
         return;
       }
       usePresenceStore.getState().setInitial(ack.presence ?? []);
-      void api
-        .get<{ objects: BoardObject[] }>(`/boards/${boardId}/objects`)
-        .then(({ data }) => {
+      void boardsApi
+        .getObjects(boardId)
+        .then((objects) => {
           if (!active) return;
-          hydrate(boardId, data.objects);
+          hydrate(boardId, objects);
           setReadyForBoard(boardId);
         })
         .catch(() => active && setErrorForBoard(boardId));
@@ -53,14 +53,17 @@ export function useBoardSocket(boardId: string) {
     const onApplied: ServerToClientEvents["objects:applied"] = (payload) => {
       if (payload.boardId !== boardId || payload.userId === currentUserId) return;
       applyRemote(payload.ops);
-      // The op that just landed supersedes any in-flight drag preview for the same object.
       for (const op of payload.ops) {
-        if (op.kind === "update" || op.kind === "delete") usePresenceStore.getState().clearDrag(op.id);
+        if (op.kind === "update" || op.kind === "delete") {
+          usePresenceStore.getState().clearDrag(op.id);
+        }
       }
     };
     const onDrag: ServerToClientEvents["objects:drag"] = (payload) => {
       if (payload.boardId !== boardId || payload.userId === currentUserId) return;
-      usePresenceStore.getState().setDrag(payload.id, { x: payload.x, y: payload.y, rotation: payload.rotation });
+      usePresenceStore
+        .getState()
+        .setDrag(payload.id, { x: payload.x, y: payload.y, rotation: payload.rotation });
     };
     const onCursor: ServerToClientEvents["cursor:update"] = (payload) => {
       if (payload.boardId !== boardId || payload.userId === currentUserId) return;
@@ -133,7 +136,8 @@ export function useBoardSocket(boardId: string) {
 
   const sendCursor = useCallback((x: number, y: number) => sendCursorRef.current(x, y), []);
   const sendDrag = useCallback(
-    (id: string, x: number, y: number, rotation?: number) => sendDragRef.current(id, x, y, rotation),
+    (id: string, x: number, y: number, rotation?: number) =>
+      sendDragRef.current(id, x, y, rotation),
     [],
   );
   const sendSelection = useCallback(

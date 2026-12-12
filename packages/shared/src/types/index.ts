@@ -376,10 +376,21 @@ export interface Paginated<T> {
   nextCursor: string | null;
 }
 
+export interface ApiSuccessResponse<T> {
+  success: true;
+  data: T;
+  message: string;
+}
+
 export interface ApiErrorShape {
+  success: false;
+  data: null;
+  message: string;
   error: {
     code: string;
     message: string;
     details?: unknown;
   };
 }
+
+export type ApiResponse<T> = ApiSuccessResponse<T> | ApiErrorShape;

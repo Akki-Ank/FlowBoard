@@ -9,7 +9,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2, XCircle } from "lucide-react";
 import { AuthShell } from "@/components/auth/auth-shell";
-import { refreshSession } from "@/lib/api";
+import { refreshSession } from "@/services/api";
 
 function CallbackContent() {
   const router = useRouter();

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Archive, ArchiveRestore, MoreHorizontal, Star, Trash2 } from "lucide-react";
+import { Archive, ArchiveRestore, MoreHorizontal, Pin, Star, Trash2 } from "lucide-react";
 import type { WorkspaceSummary } from "@flowboard/shared";
 import { UserAvatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -13,12 +13,21 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { cn, timeAgo } from "@/lib/utils";
-import { useToggleArchive, useToggleFavorite, useTogglePin, useTrashWorkspace } from "@/hooks/use-workspaces";
+import {
+  useToggleArchive,
+  useToggleFavorite,
+  useTogglePin,
+  useTrashWorkspace,
+} from "@/hooks/use-workspaces";
+import { cn, timeAgo } from "@/utils";
 
-const PIN_ICON_PATH = "M16 3l5 5-5.5 5.5L17 16l-5 5-1-5-5.5.5L11 11 6 6l5-1 3-2z";
-
-export function WorkspaceCard({ workspace, index }: { workspace: WorkspaceSummary; index: number }) {
+export function WorkspaceCard({
+  workspace,
+  index,
+}: {
+  workspace: WorkspaceSummary;
+  index: number;
+}) {
   const togglePin = useTogglePin();
   const toggleFavorite = useToggleFavorite();
   const toggleArchive = useToggleArchive();
@@ -37,7 +46,9 @@ export function WorkspaceCard({ workspace, index }: { workspace: WorkspaceSummar
       >
         <div
           className="h-16 rounded-t-2xl"
-          style={{ background: `linear-gradient(120deg, ${workspace.themeColor}, ${workspace.themeColor}55)` }}
+          style={{
+            background: `linear-gradient(120deg, ${workspace.themeColor}, ${workspace.themeColor}55)`,
+          }}
         />
         <div className="p-4">
           <div className="-mt-9 mb-2 flex items-end justify-between">
@@ -45,18 +56,15 @@ export function WorkspaceCard({ workspace, index }: { workspace: WorkspaceSummar
               {workspace.icon}
             </span>
             <div className="flex gap-1 opacity-0 transition-opacity group-hover:opacity-100">
-              {workspace.pinned ? (
-                <svg viewBox="0 0 24 24" className="size-4 fill-primary text-primary">
-                  <path d={PIN_ICON_PATH} />
-                </svg>
-              ) : null}
+              {workspace.pinned ? <Pin className="size-4 fill-primary text-primary" /> : null}
               {workspace.favorited ? <Star className="size-4 fill-warm text-warm" /> : null}
             </div>
           </div>
 
           <h3 className="truncate font-display font-semibold">{workspace.name}</h3>
           <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">
-            {workspace.description || `${workspace.boardCount} board${workspace.boardCount === 1 ? "" : "s"}`}
+            {workspace.description ||
+              `${workspace.boardCount} board${workspace.boardCount === 1 ? "" : "s"}`}
           </p>
 
           <div className="mt-3 flex items-center justify-between">
@@ -70,7 +78,9 @@ export function WorkspaceCard({ workspace, index }: { workspace: WorkspaceSummar
                 </span>
               ) : null}
             </div>
-            <span className="text-[11px] text-muted-foreground">{timeAgo(workspace.lastActivityAt)}</span>
+            <span className="text-[11px] text-muted-foreground">
+              {timeAgo(workspace.lastActivityAt)}
+            </span>
           </div>
         </div>
       </Link>
@@ -80,9 +90,7 @@ export function WorkspaceCard({ workspace, index }: { workspace: WorkspaceSummar
           <Button
             variant="secondary"
             size="icon-sm"
-            className={cn(
-              "absolute right-2 top-2 opacity-0 shadow-sm transition-opacity group-hover:opacity-100 data-[state=open]:opacity-100",
-            )}
+            className="absolute right-2 top-2 opacity-0 shadow-sm transition-opacity group-hover:opacity-100 data-[state=open]:opacity-100"
             onClick={(event) => event.preventDefault()}
             aria-label={`Options for ${workspace.name}`}
           >
@@ -91,9 +99,7 @@ export function WorkspaceCard({ workspace, index }: { workspace: WorkspaceSummar
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" onClick={(event) => event.preventDefault()}>
           <DropdownMenuItem onSelect={() => togglePin.mutate(workspace.id)}>
-            <svg viewBox="0 0 24 24" className={cn("size-4", workspace.pinned && "fill-current")}>
-              <path d={PIN_ICON_PATH} />
-            </svg>
+            <Pin className={cn("size-4", workspace.pinned && "fill-current")} />
             {workspace.pinned ? "Unpin" : "Pin"}
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => toggleFavorite.mutate(workspace.id)}>
@@ -102,7 +108,11 @@ export function WorkspaceCard({ workspace, index }: { workspace: WorkspaceSummar
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={() => toggleArchive.mutate(workspace.id)}>
-            {workspace.archived ? <ArchiveRestore className="size-4" /> : <Archive className="size-4" />}
+            {workspace.archived ? (
+              <ArchiveRestore className="size-4" />
+            ) : (
+              <Archive className="size-4" />
+            )}
             {workspace.archived ? "Unarchive" : "Archive"}
           </DropdownMenuItem>
           <DropdownMenuItem destructive onSelect={() => trashWorkspace.mutate(workspace.id)}>

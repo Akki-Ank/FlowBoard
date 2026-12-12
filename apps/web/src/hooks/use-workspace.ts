@@ -1,17 +1,14 @@
 "use client";
 
-/** Single-workspace detail, update, and activity feed hooks. */
+/** Single-workspace detail, update, invite rotation, and activity feed hooks. */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { ActivityEntry, Paginated, UpdateWorkspaceInput, WorkspaceDetail } from "@flowboard/shared";
-import { api } from "@/lib/api";
+import type { UpdateWorkspaceInput } from "@flowboard/shared";
+import { workspacesApi } from "@/services/api";
 
 export function useWorkspace(workspaceId: string) {
   return useQuery({
     queryKey: ["workspace", workspaceId],
-    queryFn: async () => {
-      const { data } = await api.get<{ workspace: WorkspaceDetail }>(`/workspaces/${workspaceId}`);
-      return data.workspace;
-    },
+    queryFn: () => workspacesApi.get(workspaceId),
     enabled: Boolean(workspaceId),
     retry: false,
   });
@@ -20,10 +17,7 @@ export function useWorkspace(workspaceId: string) {
 export function useUpdateWorkspace(workspaceId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (input: UpdateWorkspaceInput) => {
-      const { data } = await api.patch<{ workspace: WorkspaceDetail }>(`/workspaces/${workspaceId}`, input);
-      return data.workspace;
-    },
+    mutationFn: (input: UpdateWorkspaceInput) => workspacesApi.update(workspaceId, input),
     onSuccess: (workspace) => {
       queryClient.setQueryData(["workspace", workspaceId], workspace);
       void queryClient.invalidateQueries({ queryKey: ["workspaces"] });
@@ -34,12 +28,7 @@ export function useUpdateWorkspace(workspaceId: string) {
 export function useRotateJoinCode(workspaceId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async () => {
-      const { data } = await api.post<{ joinCode: string; inviteToken: string }>(
-        `/workspaces/${workspaceId}/join-code/rotate`,
-      );
-      return data;
-    },
+    mutationFn: () => workspacesApi.rotateJoinCode(workspaceId),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["workspace", workspaceId] });
     },
@@ -49,12 +38,7 @@ export function useRotateJoinCode(workspaceId: string) {
 export function useWorkspaceActivity(workspaceId: string) {
   return useQuery({
     queryKey: ["activity", workspaceId],
-    queryFn: async () => {
-      const { data } = await api.get<Paginated<ActivityEntry>>(`/workspaces/${workspaceId}/activity`, {
-        params: { limit: 30 },
-      });
-      return data.items;
-    },
+    queryFn: () => workspacesApi.getActivity(workspaceId, 30),
     enabled: Boolean(workspaceId),
   });
 }

@@ -13,7 +13,7 @@ import { PasswordInput } from "@/components/auth/password-input";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
-import { apiErrorMessage } from "@/lib/api";
+import { apiErrorMessage } from "@/services/api";
 import { useRegister } from "@/hooks/use-auth";
 import { useGuestOnly } from "@/hooks/use-auth-flows";
 

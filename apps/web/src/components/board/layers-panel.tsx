@@ -4,8 +4,8 @@ import { Lock, Unlock, Trash2 } from "lucide-react";
 import type { BoardOp } from "@flowboard/shared";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { cn } from "@/lib/utils";
-import { sortedByZIndex } from "@/lib/board-ops";
+import { cn } from "@/utils";
+import { sortedByZIndex } from "@/utils/board-ops";
 import { useBoardStore } from "@/stores/board-store";
 
 const TYPE_LABEL: Record<string, string> = {

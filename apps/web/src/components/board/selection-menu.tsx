@@ -4,7 +4,7 @@
 import { useEffect, useRef } from "react";
 import { Copy, Lock, MoveDown, MoveUp, Trash2, Unlock } from "lucide-react";
 import type { BoardOp } from "@flowboard/shared";
-import { bringToFront, duplicateObjects, sendToBack } from "@/lib/board-ops";
+import { bringToFront, duplicateObjects, sendToBack } from "@/utils/board-ops";
 import { useBoardStore } from "@/stores/board-store";
 
 export interface SelectionMenuPosition {

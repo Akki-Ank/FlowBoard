@@ -68,7 +68,8 @@ export const features = {
   smtp: Boolean(env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS),
 } as const;
 
-/** Access token lifetime — short by design; refresh rotation covers the rest. */
-export const ACCESS_TOKEN_TTL_SECONDS = 15 * 60;
-export const REFRESH_TOKEN_TTL_DAYS = 30;
-export const REFRESH_COOKIE_NAME = "fb_refresh";
+export {
+  ACCESS_TOKEN_TTL_SECONDS,
+  REFRESH_COOKIE_NAME,
+  REFRESH_TOKEN_TTL_DAYS,
+} from "./constants";

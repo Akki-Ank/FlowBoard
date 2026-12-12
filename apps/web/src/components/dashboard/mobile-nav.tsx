@@ -6,7 +6,7 @@ import { Archive, Clock, Menu, Star, Trash2 } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/common/logo";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils";
 import { useState } from "react";
 
 const PIN_ICON_PATH = "M16 3l5 5-5.5 5.5L17 16l-5 5-1-5-5.5.5L11 11 6 6l5-1 3-2z";

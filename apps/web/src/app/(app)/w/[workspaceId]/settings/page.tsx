@@ -5,8 +5,9 @@ import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { can, updateWorkspaceSchema, WORKSPACE_THEME_COLORS, type UpdateWorkspaceInput } from "@flowboard/shared";
+import { can, updateWorkspaceSchema, type UpdateWorkspaceInput } from "@flowboard/shared";
 import { AlertTriangle } from "lucide-react";
+import { ThemeColorPicker } from "@/components/common/theme-color-picker";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -18,22 +19,26 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import { InvitePanel } from "@/components/workspace/invite-panel";
-import { useWorkspace, useUpdateWorkspace } from "@/hooks/use-workspace";
-import { apiErrorMessage, api } from "@/lib/api";
-import { cn } from "@/lib/utils";
+import { useUpdateWorkspace, useWorkspace } from "@/hooks/use-workspace";
+import { useTrashWorkspace } from "@/hooks/use-workspaces";
+import { apiErrorMessage } from "@/services/api";
 
-export default function WorkspaceSettingsPage({ params }: { params: Promise<{ workspaceId: string }> }) {
+export default function WorkspaceSettingsPage({
+  params,
+}: {
+  params: Promise<{ workspaceId: string }>;
+}) {
   const { workspaceId } = use(params);
   const { data: workspace } = useWorkspace(workspaceId);
   const updateWorkspace = useUpdateWorkspace(workspaceId);
+  const trashWorkspace = useTrashWorkspace();
   const router = useRouter();
   const [themeColor, setThemeColor] = useState<string | null>(null);
   const [visibility, setVisibility] = useState<UpdateWorkspaceInput["visibility"] | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const [deleting, setDeleting] = useState(false);
 
   const {
     register,
@@ -48,7 +53,9 @@ export default function WorkspaceSettingsPage({ params }: { params: Promise<{ wo
   if (!can(workspace.myRole, "workspace.editSettings")) {
     return (
       <main className="flex flex-1 items-center justify-center">
-        <p className="text-sm text-muted-foreground">You don&rsquo;t have access to this workspace&rsquo;s settings.</p>
+        <p className="text-sm text-muted-foreground">
+          You don&rsquo;t have access to this workspace&rsquo;s settings.
+        </p>
       </main>
     );
   }
@@ -69,14 +76,12 @@ export default function WorkspaceSettingsPage({ params }: { params: Promise<{ wo
   });
 
   const onDelete = async (): Promise<void> => {
-    setDeleting(true);
     try {
-      await api.delete(`/workspaces/${workspaceId}`);
+      await trashWorkspace.mutateAsync(workspaceId);
       toast.success("Workspace moved to trash");
       router.push("/dashboard");
     } catch (error) {
       toast.error(apiErrorMessage(error));
-      setDeleting(false);
     }
   };
 
@@ -97,25 +102,11 @@ export default function WorkspaceSettingsPage({ params }: { params: Promise<{ wo
             <Textarea id="settings-description" rows={2} {...register("description")} />
           </div>
 
-          <div className="space-y-1.5">
-            <Label>Theme color</Label>
-            <div className="flex gap-2">
-              {WORKSPACE_THEME_COLORS.map((color) => (
-                <button
-                  type="button"
-                  key={color}
-                  onClick={() => setThemeColor(color)}
-                  aria-pressed={(themeColor ?? workspace.themeColor) === color}
-                  aria-label={`Theme color ${color}`}
-                  className={cn(
-                    "size-7 rounded-full ring-offset-2 ring-offset-card transition-all",
-                    (themeColor ?? workspace.themeColor) === color && "ring-2 ring-foreground",
-                  )}
-                  style={{ backgroundColor: color }}
-                />
-              ))}
-            </div>
-          </div>
+          <ThemeColorPicker
+            value={themeColor ?? workspace.themeColor}
+            onChange={setThemeColor}
+            ringOffsetClass="ring-offset-card"
+          />
 
           <div className="space-y-1.5">
             <Label>Visibility</Label>
@@ -134,7 +125,11 @@ export default function WorkspaceSettingsPage({ params }: { params: Promise<{ wo
             </Select>
           </div>
 
-          <Button type="submit" loading={updateWorkspace.isPending} disabled={!isDirty && !themeColor && !visibility}>
+          <Button
+            type="submit"
+            loading={updateWorkspace.isPending}
+            disabled={!isDirty && !themeColor && !visibility}
+          >
             Save changes
           </Button>
         </form>
@@ -169,7 +164,7 @@ export default function WorkspaceSettingsPage({ params }: { params: Promise<{ wo
             <Button variant="outline" onClick={() => setDeleteOpen(false)}>
               Cancel
             </Button>
-            <Button variant="destructive" loading={deleting} onClick={onDelete}>
+            <Button variant="destructive" loading={trashWorkspace.isPending} onClick={onDelete}>
               Delete workspace
             </Button>
           </DialogFooter>

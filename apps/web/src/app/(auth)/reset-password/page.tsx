@@ -11,7 +11,7 @@ import { AuthShell } from "@/components/auth/auth-shell";
 import { FormField } from "@/components/auth/form-field";
 import { PasswordInput } from "@/components/auth/password-input";
 import { Button } from "@/components/ui/button";
-import { apiErrorMessage } from "@/lib/api";
+import { apiErrorMessage } from "@/services/api";
 import { useResetPassword } from "@/hooks/use-auth-flows";
 
 const formSchema = z

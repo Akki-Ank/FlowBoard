@@ -3,17 +3,13 @@
 /** Board comment pins/threads: list + CRUD, kept fresh via comment:* socket events. */
 import { useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { CommentInfo } from "@flowboard/shared";
-import { api } from "@/lib/api";
-import { getSocket } from "@/lib/socket";
+import { commentsApi } from "@/services/api";
+import { getSocket } from "@/services/socket/client";
 
 export function useComments(boardId: string) {
   return useQuery({
     queryKey: ["comments", boardId],
-    queryFn: async () => {
-      const { data } = await api.get<{ comments: CommentInfo[] }>(`/boards/${boardId}/comments`);
-      return data.comments;
-    },
+    queryFn: () => commentsApi.list(boardId),
     enabled: Boolean(boardId),
   });
 }
@@ -41,10 +37,8 @@ export function useCommentSocket(boardId: string): void {
 export function useCreateComment(boardId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { body: string; objectId?: string | null; x?: number | null; y?: number | null }) => {
-      const { data } = await api.post<{ comment: CommentInfo }>(`/boards/${boardId}/comments`, input);
-      return data.comment;
-    },
+    mutationFn: (input: { body: string; objectId?: string | null; x?: number | null; y?: number | null }) =>
+      commentsApi.create(boardId, input),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["comments", boardId] }),
   });
 }
@@ -52,12 +46,8 @@ export function useCreateComment(boardId: string) {
 export function useReplyComment(boardId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ commentId, body }: { commentId: string; body: string }) => {
-      const { data } = await api.post<{ comment: CommentInfo }>(`/boards/${boardId}/comments/${commentId}/replies`, {
-        body,
-      });
-      return data.comment;
-    },
+    mutationFn: ({ commentId, body }: { commentId: string; body: string }) =>
+      commentsApi.reply(boardId, commentId, body),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["comments", boardId] }),
   });
 }
@@ -65,9 +55,8 @@ export function useReplyComment(boardId: string) {
 export function useSetCommentResolved(boardId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ commentId, resolved }: { commentId: string; resolved: boolean }) => {
-      await api.post(`/boards/${boardId}/comments/${commentId}/${resolved ? "resolve" : "unresolve"}`);
-    },
+    mutationFn: ({ commentId, resolved }: { commentId: string; resolved: boolean }) =>
+      commentsApi.setResolved(boardId, commentId, resolved),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["comments", boardId] }),
   });
 }
@@ -75,9 +64,7 @@ export function useSetCommentResolved(boardId: string) {
 export function useDeleteComment(boardId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (commentId: string) => {
-      await api.delete(`/boards/${boardId}/comments/${commentId}`);
-    },
+    mutationFn: (commentId: string) => commentsApi.remove(boardId, commentId),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["comments", boardId] }),
   });
 }

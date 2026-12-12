@@ -9,7 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { formatBytes } from "@/lib/utils";
+import { formatBytes } from "@/utils";
 
 function fileIcon(mimeType: string, className: string) {
   if (mimeType.startsWith("image/")) return <FileImage className={className} />;

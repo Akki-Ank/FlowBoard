@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { startOAuth } from "@/hooks/use-auth";
+import { authApi } from "@/services/api";
 
 function GoogleIcon() {
   return (
@@ -34,11 +34,11 @@ function GitHubIcon() {
 export function OAuthButtons({ redirect = "/dashboard" }: { redirect?: string }) {
   return (
     <div className="grid grid-cols-2 gap-3">
-      <Button variant="outline" onClick={() => startOAuth("google", redirect)} type="button">
+      <Button variant="outline" onClick={() => authApi.startOAuth("google", redirect)} type="button">
         <GoogleIcon />
         Google
       </Button>
-      <Button variant="outline" onClick={() => startOAuth("github", redirect)} type="button">
+      <Button variant="outline" onClick={() => authApi.startOAuth("github", redirect)} type="button">
         <GitHubIcon />
         GitHub
       </Button>

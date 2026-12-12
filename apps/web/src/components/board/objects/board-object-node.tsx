@@ -1,18 +1,14 @@
 "use client";
 
 /**
- * Renders one BoardObject as the right Konva primitive. Box-like types
- * (everything except LINE/ARROW/CONNECTOR/PEN/HIGHLIGHTER) share x/y/width/
- * height/rotation semantics and get full Transformer support; line-like
- * types live entirely in `data.points` and only support translate-drag.
- * See docs/ARCHITECTURE.md §6.
+ * Renders one BoardObject as the appropriate Konva primitive.
  */
-import { useRef } from "react";
 import type Konva from "konva";
-import { Arrow, Group, Image as KonvaImage, Line, Rect, Shape, Text } from "react-konva";
+import { Group, Image as KonvaImage, Rect, Shape, Text } from "react-konva";
 import type { BoardObject } from "@flowboard/shared";
 import { useHtmlImage } from "@/hooks/use-html-image";
-import { isLineLike, objectBounds } from "@/lib/board-geometry";
+import { isLineLike } from "@/utils/board-geometry";
+import { LineLikeNode } from "./line-like-node";
 import { TableNode } from "./table-node";
 
 export type PatchFn = (id: string, patch: Partial<Omit<BoardObject, "id" | "boardId">>) => void;
@@ -45,7 +41,12 @@ interface BoardObjectNodeProps {
   registerNode: (id: string, node: Konva.Node | null) => void;
 }
 
-function drawPolygon(ctx: Konva.Context, w: number, h: number, sides: "diamond" | "triangle"): void {
+function drawPolygon(
+  ctx: Konva.Context,
+  w: number,
+  h: number,
+  sides: "diamond" | "triangle",
+): void {
   ctx.beginPath();
   if (sides === "diamond") {
     ctx.moveTo(w / 2, 0);
@@ -162,7 +163,12 @@ export function BoardObjectNode({
           strokeWidth={object.data.strokeWidth ?? 2}
           opacity={object.data.opacity ?? 1}
           sceneFunc={(ctx, shape) => {
-            drawPolygon(ctx, shape.width(), shape.height(), object.type === "DIAMOND" ? "diamond" : "triangle");
+            drawPolygon(
+              ctx,
+              shape.width(),
+              shape.height(),
+              object.type === "DIAMOND" ? "diamond" : "triangle",
+            );
             ctx.fillStrokeShape(shape);
           }}
         />
@@ -242,7 +248,7 @@ export function BoardObjectNode({
       return (
         <Text
           {...common}
-          text={object.data.emoji ?? "\u{1F44D}"}
+          text={object.data.emoji ?? "👍"}
           fontSize={Math.min(width, height) * 0.8}
           align="center"
           verticalAlign="middle"
@@ -251,87 +257,4 @@ export function BoardObjectNode({
     default:
       return null;
   }
-}
-
-/** Freehand/line/arrow/connector: geometry lives in absolute `data.points`; drag translates the whole path. */
-function LineLikeNode({
-  object,
-  interactive,
-  selected,
-  onSelect,
-  onCommitPatch,
-  setRef,
-}: {
-  object: BoardObject;
-  interactive: boolean;
-  selected: boolean;
-  onSelect: (e: Konva.KonvaEventObject<MouseEvent | TouchEvent>) => void;
-  onCommitPatch: PatchFn;
-  setRef: (node: Konva.Node | null) => void;
-}) {
-  const points = object.data.points ?? [];
-  const dragOrigin = useRef({ x: 0, y: 0 });
-
-  const shared = {
-    id: object.id,
-    ref: setRef,
-    points,
-    stroke: object.data.stroke ?? "#1e293b",
-    strokeWidth: object.data.strokeWidth ?? 2,
-    opacity: object.data.opacity ?? 1,
-    dash: object.data.dash ? [8, 6] : undefined,
-    draggable: interactive && !object.locked,
-    hitStrokeWidth: Math.max(16, object.data.strokeWidth ?? 2),
-    onClick: onSelect,
-    onTap: onSelect,
-    onDragStart: (e: Konva.KonvaEventObject<DragEvent>) => {
-      dragOrigin.current = { x: e.target.x(), y: e.target.y() };
-    },
-    onDragEnd: (e: Konva.KonvaEventObject<DragEvent>) => {
-      const dx = e.target.x() - dragOrigin.current.x;
-      const dy = e.target.y() - dragOrigin.current.y;
-      e.target.position({ x: dragOrigin.current.x, y: dragOrigin.current.y });
-      const nextPoints = points.map((value, index) => (index % 2 === 0 ? value + dx : value + dy));
-      onCommitPatch(object.id, { data: { points: nextPoints } });
-    },
-  };
-
-  const selectionOutline = selected ? (
-    <Rect
-      {...objectBounds(object)}
-      stroke="#3b82f6"
-      strokeWidth={1}
-      dash={[4, 4]}
-      listening={false}
-      fillEnabled={false}
-    />
-  ) : null;
-
-  if (object.type === "PEN" || object.type === "HIGHLIGHTER") {
-    return (
-      <Group>
-        <Line
-          {...shared}
-          tension={0.4}
-          lineCap="round"
-          lineJoin="round"
-          globalCompositeOperation={object.type === "HIGHLIGHTER" ? "multiply" : "source-over"}
-        />
-        {selectionOutline}
-      </Group>
-    );
-  }
-
-  return (
-    <Group>
-      <Arrow
-        {...shared}
-        pointerAtBeginning={object.data.startArrow ?? false}
-        pointerLength={object.data.endArrow === false ? 0 : 10}
-        pointerWidth={object.data.endArrow === false ? 0 : 10}
-        fill={object.data.stroke ?? "#1e293b"}
-      />
-      {selectionOutline}
-    </Group>
-  );
 }

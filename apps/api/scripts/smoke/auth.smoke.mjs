@@ -23,11 +23,11 @@ let res = await fetch(`${BASE}/auth/register`, {
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify({ name: "Smoke Tester", email, password }),
 });
-const reg = await res.json();
-check("register returns 201 + accessToken", res.status === 201 && Boolean(reg.accessToken));
+const reg = (await res.json()).data;
+check("register returns 201 + accessToken", res.status === 201 && Boolean(reg?.accessToken));
 const cookie1 = getCookie(res);
 check("register sets refresh cookie", Boolean(cookie1));
-check("register user shape", reg.user?.email === email && reg.user?.hasPassword === true && reg.user?.emailVerified === false);
+check("register user shape", reg?.user?.email === email && reg?.user?.hasPassword === true && reg?.user?.emailVerified === false);
 
 // 2. weak password rejected
 res = await fetch(`${BASE}/auth/register`, {
@@ -59,18 +59,18 @@ res = await fetch(`${BASE}/auth/login`, {
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify({ email, password }),
 });
-const login = await res.json();
+const login = (await res.json()).data;
 const cookie2 = getCookie(res);
-check("login returns 200 + token + cookie", res.status === 200 && Boolean(login.accessToken) && Boolean(cookie2));
+check("login returns 200 + token + cookie", res.status === 200 && Boolean(login?.accessToken) && Boolean(cookie2));
 
 // 6. refresh rotates
 res = await fetch(`${BASE}/auth/refresh`, {
   method: "POST",
   headers: { Cookie: `fb_refresh=${cookie2}` },
 });
-const refreshed = await res.json();
+const refreshed = (await res.json()).data;
 const cookie3 = getCookie(res);
-check("refresh returns new access token", res.status === 200 && Boolean(refreshed.accessToken));
+check("refresh returns new access token", res.status === 200 && Boolean(refreshed?.accessToken));
 check("refresh rotates the cookie", Boolean(cookie3) && cookie3 !== cookie2);
 
 // 7. reused old cookie is rejected AND nukes sessions
@@ -91,16 +91,16 @@ res = await fetch(`${BASE}/auth/login`, {
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify({ email, password }),
 });
-const login2 = await res.json();
+const login2 = (await res.json()).data;
 const cookie4 = getCookie(res);
 res = await fetch(`${BASE}/auth/sessions`, {
   headers: { Authorization: `Bearer ${login2.accessToken}`, Cookie: `fb_refresh=${cookie4}` },
 });
-const sessions = await res.json();
+const sessions = (await res.json()).data;
 check(
   "sessions lists current session",
-  res.status === 200 && Array.isArray(sessions.sessions) && sessions.sessions.some((s) => s.current),
-  `count=${sessions.sessions?.length}`,
+  res.status === 200 && Array.isArray(sessions?.sessions) && sessions.sessions.some((s) => s.current),
+  `count=${sessions?.sessions?.length}`,
 );
 
 // 9. bearer required

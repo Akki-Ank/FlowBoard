@@ -9,7 +9,7 @@ import { AuthShell } from "@/components/auth/auth-shell";
 import { FormField } from "@/components/auth/form-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { apiErrorMessage } from "@/lib/api";
+import { apiErrorMessage } from "@/services/api";
 import { useForgotPassword } from "@/hooks/use-auth-flows";
 
 export default function ForgotPasswordPage() {

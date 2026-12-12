@@ -1,9 +1,5 @@
-import { Loader2 } from "lucide-react";
+import { RouteLoadingView } from "@/components/common/route-fallbacks";
 
 export default function AppLoading() {
-  return (
-    <div className="flex flex-1 items-center justify-center">
-      <Loader2 className="size-6 animate-spin text-muted-foreground" />
-    </div>
-  );
+  return <RouteLoadingView />;
 }

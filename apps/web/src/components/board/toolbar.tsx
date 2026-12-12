@@ -25,17 +25,12 @@ import {
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Separator } from "@/components/ui/separator";
 import { ZOOM } from "@flowboard/shared";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
 import { useBoardStore, type BoardTool } from "@/stores/board-store";
-
-const STROKE_COLORS = ["#1e293b", "#dc2626", "#16a34a", "#2563eb", "#d97706", "#ffffff"];
-const FILL_COLORS = ["#60a5fa", "#f87171", "#4ade80", "#fbbf24", "#c084fc", "transparent"];
-const STICKY_COLORS = ["#fef08a", "#fecaca", "#bbf7d0", "#bfdbfe", "#f5d0fe", "#fed7aa"];
-const EMOJIS = ["\u{1F44D}", "\u{2764}\u{FE0F}", "\u{1F389}", "\u{1F525}", "\u{2B50}", "\u{2705}", "\u{2753}", "\u{1F440}"];
+import { cn } from "@/utils";
+import { StylePopover } from "./style-popover";
 
 interface ToolButton {
   tool: BoardTool;
@@ -97,118 +92,6 @@ function ToolButtonGroup({ tools }: { tools: ToolButton[] }) {
   );
 }
 
-function StylePopover() {
-  const tool = useBoardStore((state) => state.tool);
-  const style = useBoardStore((state) => state.style);
-  const setStyle = useBoardStore((state) => state.setStyle);
-
-  if (tool === "EMOJI") {
-    return (
-      <Popover>
-        <PopoverTrigger asChild>
-          <Button variant="ghost" size="icon-sm" title="Choose emoji" aria-label="Choose emoji">
-            <span className="text-base leading-none">{style.emoji}</span>
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent className="grid w-48 grid-cols-4 gap-1" align="start">
-          {EMOJIS.map((emoji) => (
-            <button
-              key={emoji}
-              className="rounded-md p-2 text-lg hover:bg-muted"
-              onClick={() => setStyle({ emoji })}
-            >
-              {emoji}
-            </button>
-          ))}
-        </PopoverContent>
-      </Popover>
-    );
-  }
-
-  if (tool === "STICKY") {
-    return (
-      <Popover>
-        <PopoverTrigger asChild>
-          <Button variant="ghost" size="icon-sm" title="Sticky color" aria-label="Sticky color">
-            <span className="size-4 rounded-full border" style={{ backgroundColor: style.stickyColor }} />
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent className="flex w-auto gap-1.5" align="start">
-          {STICKY_COLORS.map((color) => (
-            <button
-              key={color}
-              className={cn("size-6 rounded-full border-2", style.stickyColor === color ? "border-primary" : "border-transparent")}
-              style={{ backgroundColor: color }}
-              onClick={() => setStyle({ stickyColor: color })}
-            />
-          ))}
-        </PopoverContent>
-      </Popover>
-    );
-  }
-
-  const showFill = ["RECT", "ELLIPSE", "DIAMOND", "TRIANGLE"].includes(tool);
-  const showStroke = showFill || ["LINE", "ARROW", "CONNECTOR", "PEN"].includes(tool);
-  if (!showFill && !showStroke) return null;
-
-  return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon-sm" title="Style" aria-label="Style">
-          <span className="relative block size-4">
-            <span className="absolute inset-0 rounded-full border" style={{ backgroundColor: style.stroke }} />
-          </span>
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent className="w-56 space-y-3" align="start">
-        <div>
-          <p className="mb-1.5 text-xs font-medium text-muted-foreground">Stroke</p>
-          <div className="flex gap-1.5">
-            {STROKE_COLORS.map((color) => (
-              <button
-                key={color}
-                className={cn("size-6 rounded-full border-2", style.stroke === color ? "border-primary" : "border-transparent")}
-                style={{ backgroundColor: color }}
-                onClick={() => setStyle({ stroke: color })}
-              />
-            ))}
-          </div>
-        </div>
-        {showFill ? (
-          <div>
-            <p className="mb-1.5 text-xs font-medium text-muted-foreground">Fill</p>
-            <div className="flex gap-1.5">
-              {FILL_COLORS.map((color) => (
-                <button
-                  key={color}
-                  className={cn(
-                    "size-6 rounded-full border-2",
-                    style.fill === color ? "border-primary" : "border-transparent",
-                    color === "transparent" && "bg-[conic-gradient(#e2e8f0_25%,white_0_50%,#e2e8f0_0_75%,white_0)] bg-[length:8px_8px]",
-                  )}
-                  style={color === "transparent" ? undefined : { backgroundColor: color }}
-                  onClick={() => setStyle({ fill: color })}
-                />
-              ))}
-            </div>
-          </div>
-        ) : null}
-        <div>
-          <p className="mb-1.5 text-xs font-medium text-muted-foreground">Stroke width</p>
-          <input
-            type="range"
-            min={1}
-            max={12}
-            value={style.strokeWidth}
-            onChange={(e) => setStyle({ strokeWidth: Number(e.target.value) })}
-            className="w-full"
-          />
-        </div>
-      </PopoverContent>
-    </Popover>
-  );
-}
-
 export function BoardToolbar({
   canEdit,
   onUndo,
@@ -225,7 +108,8 @@ export function BoardToolbar({
   const canUndo = useBoardStore((state) => state.past.length > 0);
   const canRedo = useBoardStore((state) => state.future.length > 0);
 
-  const zoom = (factor: number) => setViewport({ scale: Math.min(ZOOM.max, Math.max(ZOOM.min, viewport.scale * factor)) });
+  const zoom = (factor: number) =>
+    setViewport({ scale: Math.min(ZOOM.max, Math.max(ZOOM.min, viewport.scale * factor)) });
 
   return (
     <div className="pointer-events-none absolute inset-x-0 top-3 z-10 flex justify-center">
@@ -267,7 +151,9 @@ export function BoardToolbar({
         <Button variant="ghost" size="icon-sm" title="Zoom out" onClick={() => zoom(1 / ZOOM.step)}>
           <ZoomOut className="size-4" />
         </Button>
-        <span className="w-10 text-center text-xs tabular-nums text-muted-foreground">{Math.round(viewport.scale * 100)}%</span>
+        <span className="w-10 text-center text-xs tabular-nums text-muted-foreground">
+          {Math.round(viewport.scale * 100)}%
+        </span>
         <Button variant="ghost" size="icon-sm" title="Zoom in" onClick={() => zoom(ZOOM.step)}>
           <ZoomIn className="size-4" />
         </Button>

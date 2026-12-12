@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import type { BoardTemplate } from "@flowboard/shared";
+import { BOARD_TEMPLATE_LIST, type BoardTemplate } from "@flowboard/shared";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -15,18 +15,9 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { cn } from "@/lib/utils";
-import { apiErrorMessage } from "@/lib/api";
 import { useCreateBoard } from "@/hooks/use-boards";
-
-const TEMPLATES: { id: BoardTemplate; label: string; emoji: string }[] = [
-  { id: "blank", label: "Blank", emoji: "⬜" },
-  { id: "brainstorm", label: "Brainstorm", emoji: "💡" },
-  { id: "retro", label: "Retro", emoji: "🌤" },
-  { id: "flowchart", label: "Flowchart", emoji: "🔀" },
-  { id: "kanban", label: "Kanban", emoji: "📋" },
-  { id: "mindmap", label: "Mind map", emoji: "🧠" },
-];
+import { apiErrorMessage } from "@/services/api";
+import { cn } from "@/utils";
 
 export function CreateBoardDialog({
   workspaceId,
@@ -47,7 +38,10 @@ export function CreateBoardDialog({
     event.preventDefault();
     setError(null);
     try {
-      const board = await createBoard.mutateAsync({ title: title.trim() || "Untitled board", template });
+      const board = await createBoard.mutateAsync({
+        title: title.trim() || "Untitled board",
+        template,
+      });
       onOpenChange(false);
       setTitle("");
       setTemplate("blank");
@@ -63,7 +57,9 @@ export function CreateBoardDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>New board</DialogTitle>
-          <DialogDescription>Pick a starting point — you can change everything later.</DialogDescription>
+          <DialogDescription>
+            Pick a starting point — you can change everything later.
+          </DialogDescription>
         </DialogHeader>
         <form onSubmit={onSubmit} noValidate className="space-y-4">
           <div className="space-y-1.5">
@@ -79,7 +75,7 @@ export function CreateBoardDialog({
           <div className="space-y-1.5">
             <Label>Template</Label>
             <div className="grid grid-cols-3 gap-2">
-              {TEMPLATES.map((option) => (
+              {BOARD_TEMPLATE_LIST.map((option) => (
                 <button
                   type="button"
                   key={option.id}
@@ -91,13 +87,17 @@ export function CreateBoardDialog({
                   )}
                 >
                   <span className="text-xl">{option.emoji}</span>
-                  {option.label}
+                  {option.shortLabel}
                 </button>
               ))}
             </div>
           </div>
 
-          {error ? <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p> : null}
+          {error ? (
+            <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
+              {error}
+            </p>
+          ) : null}
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

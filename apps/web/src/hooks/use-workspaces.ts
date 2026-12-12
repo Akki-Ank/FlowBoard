@@ -1,35 +1,31 @@
 "use client";
 
 /**
- * Workspace data hooks — TanStack Query wrapping the /workspaces REST API.
- * Mutations optimistically patch the cached list so pin/favorite/archive
- * toggles feel instant.
+ * Workspace data hooks with optimistic flag toggles and invite helpers.
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { CreateWorkspaceInput, WorkspaceDetail, WorkspaceSummary } from "@flowboard/shared";
-import { api } from "@/lib/api";
+import type { CreateWorkspaceInput, WorkspaceSummary } from "@flowboard/shared";
+import {
+  workspacesApi,
+  type WorkspaceFilter,
+  type WorkspaceToggleField,
+} from "@/services/api";
 
-export type WorkspaceFilter = "active" | "archived" | "trash";
+export type { WorkspaceFilter };
 
 const workspacesKey = (filter: WorkspaceFilter) => ["workspaces", filter] as const;
 
 export function useWorkspaces(filter: WorkspaceFilter) {
   return useQuery({
     queryKey: workspacesKey(filter),
-    queryFn: async () => {
-      const { data } = await api.get<{ workspaces: WorkspaceSummary[] }>("/workspaces", { params: { filter } });
-      return data.workspaces;
-    },
+    queryFn: () => workspacesApi.list(filter),
   });
 }
 
 export function useCreateWorkspace() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (input: CreateWorkspaceInput) => {
-      const { data } = await api.post<{ workspace: WorkspaceDetail }>("/workspaces", input);
-      return data.workspace;
-    },
+    mutationFn: (input: CreateWorkspaceInput) => workspacesApi.create(input),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["workspaces", "active"] });
     },
@@ -39,30 +35,17 @@ export function useCreateWorkspace() {
 export function useJoinWorkspace() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (code: string) => {
-      const { data } = await api.post<{ workspace: WorkspaceDetail }>("/workspaces/join", { code });
-      return data.workspace;
-    },
+    mutationFn: (code: string) => workspacesApi.joinByCode(code),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["workspaces", "active"] });
     },
   });
 }
 
-type ToggleField = "pin" | "favorite" | "archive";
-const responseField: Record<ToggleField, string> = {
-  pin: "pinned",
-  favorite: "favorited",
-  archive: "archived",
-};
-
-function useToggleFlag(field: ToggleField) {
+function useToggleFlag(field: WorkspaceToggleField) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (workspaceId: string) => {
-      const { data } = await api.post<Record<string, boolean>>(`/workspaces/${workspaceId}/${field}`);
-      return data[responseField[field]] as boolean;
-    },
+    mutationFn: (workspaceId: string) => workspacesApi.toggleFlag(workspaceId, field),
     onMutate: async (workspaceId: string) => {
       await queryClient.cancelQueries({ queryKey: ["workspaces"] });
       const previous = queryClient.getQueriesData<WorkspaceSummary[]>({ queryKey: ["workspaces"] });
@@ -94,9 +77,7 @@ export const useToggleArchive = () => useToggleFlag("archive");
 export function useRestoreWorkspace() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (workspaceId: string) => {
-      await api.post(`/workspaces/${workspaceId}/restore`);
-    },
+    mutationFn: (workspaceId: string) => workspacesApi.restore(workspaceId),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["workspaces"] });
     },
@@ -106,9 +87,7 @@ export function useRestoreWorkspace() {
 export function useDeleteWorkspacePermanently() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (workspaceId: string) => {
-      await api.delete(`/workspaces/${workspaceId}/permanent`);
-    },
+    mutationFn: (workspaceId: string) => workspacesApi.deletePermanently(workspaceId),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["workspaces", "trash"] });
     },
@@ -118,11 +97,27 @@ export function useDeleteWorkspacePermanently() {
 export function useTrashWorkspace() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (workspaceId: string) => {
-      await api.delete(`/workspaces/${workspaceId}`);
-    },
+    mutationFn: (workspaceId: string) => workspacesApi.trash(workspaceId),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["workspaces"] });
+    },
+  });
+}
+
+export function useInvitePreview(token: string) {
+  return useQuery({
+    queryKey: ["invite", token],
+    queryFn: () => workspacesApi.previewInvite(token),
+    retry: false,
+  });
+}
+
+export function useAcceptInvite() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (token: string) => workspacesApi.acceptInvite(token),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["workspaces", "active"] });
     },
   });
 }

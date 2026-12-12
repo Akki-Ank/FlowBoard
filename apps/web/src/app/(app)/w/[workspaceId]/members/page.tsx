@@ -10,7 +10,7 @@ import { MemberRow } from "@/components/workspace/member-row";
 import { TransferOwnershipDialog } from "@/components/workspace/transfer-ownership-dialog";
 import { useWorkspace } from "@/hooks/use-workspace";
 import { useChangeRole, useMembers, useRemoveMember } from "@/hooks/use-members";
-import { apiErrorMessage } from "@/lib/api";
+import { apiErrorMessage } from "@/services/api";
 import { useAuthStore } from "@/stores/auth-store";
 
 export default function MembersPage({ params }: { params: Promise<{ workspaceId: string }> }) {

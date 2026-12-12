@@ -2,7 +2,7 @@
 
 /** Owns the socket connection lifecycle: connect once authenticated, disconnect on sign-out. */
 import { useEffect } from "react";
-import { connectSocket, disconnectSocket } from "@/lib/socket";
+import { connectSocket, disconnectSocket } from "@/services/socket/client";
 import { useAuthStore } from "@/stores/auth-store";
 
 export function useSocketConnection(): void {

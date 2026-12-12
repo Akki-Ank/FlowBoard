@@ -7,7 +7,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { ThemeProvider } from "next-themes";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "sonner";
-import { refreshSession } from "@/lib/api";
+import { refreshSession } from "@/services/api";
 import { useAuthStore } from "@/stores/auth-store";
 
 function makeQueryClient(): QueryClient {

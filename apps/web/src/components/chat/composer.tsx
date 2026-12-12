@@ -6,7 +6,7 @@ import type { WorkspaceMemberInfo } from "@flowboard/shared";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { UserAvatar } from "@/components/ui/avatar";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils";
 
 interface ComposerProps {
   members: WorkspaceMemberInfo[];

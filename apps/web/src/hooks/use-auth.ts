@@ -5,9 +5,9 @@
  */
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import type { AuthResponse, LoginInput, RegisterInput } from "@flowboard/shared";
-import { api, API_URL } from "@/lib/api";
-import { disconnectSocket } from "@/lib/socket";
+import type { LoginInput, RegisterInput } from "@flowboard/shared";
+import { authApi } from "@/services/api";
+import { disconnectSocket } from "@/services/socket/client";
 import { useAuthStore } from "@/stores/auth-store";
 
 export function useAuth() {
@@ -19,10 +19,7 @@ export function useAuth() {
 export function useLogin() {
   const setSession = useAuthStore((state) => state.setSession);
   return useMutation({
-    mutationFn: async (input: LoginInput) => {
-      const { data } = await api.post<AuthResponse>("/auth/login", input);
-      return data;
-    },
+    mutationFn: (input: LoginInput) => authApi.login(input),
     onSuccess: (data) => setSession(data.user, data.accessToken),
   });
 }
@@ -30,10 +27,7 @@ export function useLogin() {
 export function useRegister() {
   const setSession = useAuthStore((state) => state.setSession);
   return useMutation({
-    mutationFn: async (input: RegisterInput) => {
-      const { data } = await api.post<AuthResponse>("/auth/register", input);
-      return data;
-    },
+    mutationFn: (input: RegisterInput) => authApi.register(input),
     onSuccess: (data) => setSession(data.user, data.accessToken),
   });
 }
@@ -43,9 +37,7 @@ export function useLogout() {
   const queryClient = useQueryClient();
   const router = useRouter();
   return useMutation({
-    mutationFn: async () => {
-      await api.post("/auth/logout");
-    },
+    mutationFn: () => authApi.logout(),
     onSettled: () => {
       disconnectSocket();
       clear();
@@ -53,9 +45,4 @@ export function useLogout() {
       router.push("/login");
     },
   });
-}
-
-/** Kick off an OAuth flow by redirecting the whole window to the API. */
-export function startOAuth(provider: "google" | "github", redirect = "/dashboard"): void {
-  window.location.href = `${API_URL}/api/v1/auth/${provider}?redirect=${encodeURIComponent(redirect)}`;
 }

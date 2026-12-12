@@ -1,15 +1,12 @@
 "use client";
 
 /**
- * Realtime chat channel: paginated history (REST) merged live with
- * chat:new / chat:updated / chat:deleted / chat:typing socket events.
- * Sending goes through REST too — the server's domain-event fanout already
- * broadcasts the result to every connected client (including the sender).
+ * Realtime chat channel: paginated history (REST) merged live with socket events.
  */
 import { useCallback, useEffect, useState } from "react";
 import type { ChatAttachment, ChatMessageInfo, PresenceUser } from "@flowboard/shared";
-import { api } from "@/lib/api";
-import { getSocket } from "@/lib/socket";
+import { chatApi } from "@/services/api";
+import { getSocket } from "@/services/socket/client";
 
 interface TypingUser extends PresenceUser {
   since: number;
@@ -24,13 +21,7 @@ export function useChatChannel(workspaceId: string, parentId: string | null = nu
   const loading = loadedKey !== channelKey;
 
   const fetchPage = useCallback(
-    async (cursor?: string) => {
-      const { data } = await api.get<{ items: ChatMessageInfo[]; nextCursor: string | null }>(
-        `/workspaces/${workspaceId}/messages`,
-        { params: { parentId: parentId ?? undefined, cursor, limit: 30 } },
-      );
-      return data;
-    },
+    (cursor?: string) => chatApi.list(workspaceId, { parentId, cursor, limit: 30 }),
     [workspaceId, parentId],
   );
 
@@ -54,22 +45,18 @@ export function useChatChannel(workspaceId: string, parentId: string | null = nu
     setNextCursor(page.nextCursor);
   }, [fetchPage, nextCursor]);
 
-  // --- Realtime ---------------------------------------------------------
-  // Joins are idempotent and cheap; we don't leave on unmount because the
-  // thread panel and the root channel can be mounted at the same time and
-  // both need the workspace room to stay joined for the socket's lifetime.
   useEffect(() => {
     const socket = getSocket();
     socket.emit("workspace:join", { workspaceId }, () => undefined);
 
-    const belongsHere = (message: ChatMessageInfo): boolean => (parentId ? message.parentId === parentId : message.parentId === null);
+    const belongsHere = (message: ChatMessageInfo): boolean =>
+      parentId ? message.parentId === parentId : message.parentId === null;
 
     const onNew = (message: ChatMessageInfo): void => {
       if (message.workspaceId !== workspaceId) return;
       if (belongsHere(message)) {
         setMessages((prev) => (prev.some((m) => m.id === message.id) ? prev : [...prev, message]));
       } else if (parentId === null && message.parentId) {
-        // A reply landed while we're viewing the root channel — bump the parent's count.
         setMessages((prev) =>
           prev.map((m) => (m.id === message.parentId ? { ...m, replyCount: m.replyCount + 1 } : m)),
         );
@@ -79,17 +66,27 @@ export function useChatChannel(workspaceId: string, parentId: string | null = nu
       if (message.workspaceId !== workspaceId || !belongsHere(message)) return;
       setMessages((prev) => prev.map((m) => (m.id === message.id ? message : m)));
     };
-    const onDeleted = (payload: { workspaceId: string; messageId: string; parentId: string | null }): void => {
+    const onDeleted = (payload: {
+      workspaceId: string;
+      messageId: string;
+      parentId: string | null;
+    }): void => {
       if (payload.workspaceId !== workspaceId) return;
       if ((parentId ?? null) === (payload.parentId ?? null)) {
         setMessages((prev) => prev.filter((m) => m.id !== payload.messageId));
       }
     };
-    const onTyping = (payload: { workspaceId: string; user: PresenceUser; isTyping: boolean }): void => {
+    const onTyping = (payload: {
+      workspaceId: string;
+      user: PresenceUser;
+      isTyping: boolean;
+    }): void => {
       if (payload.workspaceId !== workspaceId) return;
       setTypingUsers((prev) => {
         const withoutUser = prev.filter((u) => u.id !== payload.user.id);
-        return payload.isTyping ? [...withoutUser, { ...payload.user, since: Date.now() }] : withoutUser;
+        return payload.isTyping
+          ? [...withoutUser, { ...payload.user, since: Date.now() }]
+          : withoutUser;
       });
     };
 
@@ -105,7 +102,6 @@ export function useChatChannel(workspaceId: string, parentId: string | null = nu
     };
   }, [workspaceId, parentId]);
 
-  // Typing indicators expire after 4s of silence, independent of an explicit "stopped" event.
   useEffect(() => {
     const interval = setInterval(() => {
       setTypingUsers((prev) => prev.filter((u) => Date.now() - u.since < 4000));
@@ -114,9 +110,8 @@ export function useChatChannel(workspaceId: string, parentId: string | null = nu
   }, []);
 
   const send = useCallback(
-    async (body: string, mentions?: string[], attachments?: ChatAttachment[]) => {
-      await api.post(`/workspaces/${workspaceId}/messages`, { body, parentId, mentions, attachments });
-    },
+    (body: string, mentions?: string[], attachments?: ChatAttachment[]) =>
+      chatApi.send(workspaceId, { body, parentId, mentions, attachments }),
     [workspaceId, parentId],
   );
 
@@ -127,21 +122,25 @@ export function useChatChannel(workspaceId: string, parentId: string | null = nu
     [workspaceId],
   );
 
-  const edit = useCallback(async (messageId: string, body: string) => {
-    await api.patch(`/workspaces/${workspaceId}/messages/${messageId}`, { body });
-  }, [workspaceId]);
+  const edit = useCallback(
+    (messageId: string, body: string) => chatApi.edit(workspaceId, messageId, body),
+    [workspaceId],
+  );
 
-  const remove = useCallback(async (messageId: string) => {
-    await api.delete(`/workspaces/${workspaceId}/messages/${messageId}`);
-  }, [workspaceId]);
+  const remove = useCallback(
+    (messageId: string) => chatApi.remove(workspaceId, messageId),
+    [workspaceId],
+  );
 
-  const togglePin = useCallback(async (messageId: string, pinned: boolean) => {
-    await api.post(`/workspaces/${workspaceId}/messages/${messageId}/${pinned ? "unpin" : "pin"}`);
-  }, [workspaceId]);
+  const togglePin = useCallback(
+    (messageId: string, pinned: boolean) => chatApi.togglePin(workspaceId, messageId, pinned),
+    [workspaceId],
+  );
 
-  const react = useCallback(async (messageId: string, emoji: string) => {
-    await api.post(`/workspaces/${workspaceId}/messages/${messageId}/reactions`, { emoji });
-  }, [workspaceId]);
+  const react = useCallback(
+    (messageId: string, emoji: string) => chatApi.toggleReaction(workspaceId, messageId, emoji),
+    [workspaceId],
+  );
 
   return {
     messages,

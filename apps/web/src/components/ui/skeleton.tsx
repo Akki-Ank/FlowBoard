@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils";
 
 /** Branded skeleton block — shimmering placeholder for loading states. */
 function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {

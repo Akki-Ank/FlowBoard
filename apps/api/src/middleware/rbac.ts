@@ -1,12 +1,11 @@
 /**
- * Workspace RBAC middleware. Resolves the caller's membership (directly from
- * `:workspaceId`, or via `:boardId` → workspace) and enforces a permission
- * from the shared matrix. Attaches the membership for services to reuse.
+ * Workspace RBAC middleware. Resolves membership from `:workspaceId` or `:boardId`
+ * and enforces the shared permission matrix.
  */
 import type { NextFunction, Request, RequestHandler, Response } from "express";
 import { can, type Permission, type Role } from "@flowboard/shared";
-import { prisma } from "../lib/prisma";
-import { ApiError } from "../lib/errors";
+import { prisma } from "../utils/prisma";
+import { ApiError } from "../utils/errors";
 import { callerId } from "./auth";
 
 export interface MembershipContext {

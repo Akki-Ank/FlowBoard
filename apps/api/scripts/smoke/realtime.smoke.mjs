@@ -36,7 +36,9 @@ async function api(token, method, path, body) {
     headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     ...(body ? { body: JSON.stringify(body) } : {}),
   });
-  return { status: res.status, json: await res.json().catch(() => null) };
+  const payload = await res.json().catch(() => null);
+  const json = payload && typeof payload === "object" && "data" in payload && payload.success ? payload.data : payload;
+  return { status: res.status, json };
 }
 
 async function makeUser(name) {

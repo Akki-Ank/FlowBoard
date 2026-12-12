@@ -5,9 +5,9 @@
  * Idempotent: skips entirely if the demo user already exists.
  */
 import bcrypt from "bcryptjs";
-import { prisma } from "../src/lib/prisma";
-import { generateJoinCode, generateOpaqueToken, generateSlug } from "../src/lib/tokens";
-import { templateObjects } from "../src/modules/boards/templates";
+import { prisma } from "../src/utils/prisma";
+import { generateJoinCode, generateOpaqueToken, generateSlug } from "../src/utils/tokens";
+import { templateObjects } from "../src/services/boards/templates";
 
 const DEMO_PASSWORD = "FlowBoard!Demo1";
 const BCRYPT_ROUNDS = 12;

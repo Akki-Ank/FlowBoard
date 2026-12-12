@@ -16,12 +16,13 @@ async function api(token, method, path, body) {
     },
     ...(body ? { body: JSON.stringify(body) } : {}),
   });
-  let json = null;
+  let payload = null;
   try {
-    json = await res.json();
+    payload = await res.json();
   } catch {
     /* no body */
   }
+  const json = payload && typeof payload === "object" && "data" in payload && payload.success ? payload.data : payload;
   return { status: res.status, json };
 }
 

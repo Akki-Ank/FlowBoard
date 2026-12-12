@@ -11,7 +11,7 @@
  */
 import { create } from "zustand";
 import type { BoardObject, BoardObjectType, BoardOp } from "@flowboard/shared";
-import { applyOpsToMap, invertOps, type BoardObjectMap } from "@/lib/board-ops";
+import { applyOpsToMap, invertOps, type BoardObjectMap } from "@/utils/board-ops";
 
 /** Tool ids reuse `BoardObjectType` names directly for anything that places an object. */
 export type BoardTool = "select" | "pan" | "comment" | "eraser" | BoardObjectType;

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { can, type Role } from "@flowboard/shared";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils";
 
 interface WorkspaceNavProps {
   workspaceId: string;

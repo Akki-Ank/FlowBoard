@@ -3,12 +3,13 @@
  */
 import http from "node:http";
 import { createApp } from "./app";
+import { SHUTDOWN_TIMEOUT_MS } from "./config/constants";
 import { env } from "./config/env";
-import { logger } from "./lib/logger";
-import { prisma } from "./lib/prisma";
-import { closeRedis } from "./lib/redis";
-import { startCleanupJob } from "./lib/cleanup";
 import { createGateway } from "./sockets/gateway";
+import { startCleanupJob } from "./utils/cleanup";
+import { logger } from "./utils/logger";
+import { prisma } from "./utils/prisma";
+import { closeRedis } from "./utils/redis";
 
 const app = createApp();
 const server = http.createServer(app);
@@ -36,8 +37,7 @@ async function shutdown(signal: string): Promise<void> {
       process.exit(1);
     }
   });
-  // Hard exit if connections refuse to drain.
-  setTimeout(() => process.exit(1), 10_000).unref();
+  setTimeout(() => process.exit(1), SHUTDOWN_TIMEOUT_MS).unref();
 }
 
 process.on("SIGTERM", () => void shutdown("SIGTERM"));

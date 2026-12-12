@@ -3,28 +3,20 @@
 import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, Loader2 } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
-import type { InvitePreview } from "@flowboard/shared";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { Button } from "@/components/ui/button";
-import { api, apiErrorMessage } from "@/lib/api";
+import { useAcceptInvite, useInvitePreview } from "@/hooks/use-workspaces";
+import { apiErrorMessage } from "@/services/api";
 import { useAuthStore } from "@/stores/auth-store";
 
 export default function InvitePage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = use(params);
   const router = useRouter();
   const status = useAuthStore((state) => state.status);
-  const [accepting, setAccepting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const { data: preview, isLoading, isError } = useQuery({
-    queryKey: ["invite", token],
-    queryFn: async () => {
-      const { data } = await api.get<InvitePreview>(`/workspaces/invite/${token}`);
-      return data;
-    },
-    retry: false,
-  });
+  const { data: preview, isLoading, isError } = useInvitePreview(token);
+  const acceptInvite = useAcceptInvite();
 
   useEffect(() => {
     if (status === "guest") {
@@ -33,14 +25,12 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
   }, [status, router, token]);
 
   const accept = async (): Promise<void> => {
-    setAccepting(true);
     setError(null);
     try {
-      const { data } = await api.post<{ workspace: { id: string } }>(`/workspaces/invite/${token}/accept`);
-      router.push(`/w/${data.workspace.id}`);
+      const workspace = await acceptInvite.mutateAsync(token);
+      router.push(`/w/${workspace.id}`);
     } catch (err) {
       setError(apiErrorMessage(err));
-      setAccepting(false);
     }
   };
 
@@ -54,7 +44,9 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
         ) : isError || !preview ? (
           <>
             <AlertTriangle className="size-8 text-destructive" />
-            <p className="text-sm text-muted-foreground">This invite link is invalid or has been rotated.</p>
+            <p className="text-sm text-muted-foreground">
+              This invite link is invalid or has been rotated.
+            </p>
           </>
         ) : (
           <>
@@ -73,7 +65,7 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
                 You&rsquo;re already a member — open workspace
               </Button>
             ) : (
-              <Button variant="aurora" loading={accepting} onClick={accept}>
+              <Button variant="aurora" loading={acceptInvite.isPending} onClick={accept}>
                 Join workspace
               </Button>
             )}

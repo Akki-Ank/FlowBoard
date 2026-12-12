@@ -2,25 +2,19 @@
 
 /** Active login sessions: list + revoke one / revoke all others. */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { SessionInfo } from "@flowboard/shared";
-import { api } from "@/lib/api";
+import { authApi } from "@/services/api";
 
 export function useSessions() {
   return useQuery({
     queryKey: ["sessions"],
-    queryFn: async () => {
-      const { data } = await api.get<{ sessions: SessionInfo[] }>("/auth/sessions");
-      return data.sessions;
-    },
+    queryFn: () => authApi.listSessions(),
   });
 }
 
 export function useRevokeSession() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (sessionId: string) => {
-      await api.delete(`/auth/sessions/${sessionId}`);
-    },
+    mutationFn: (sessionId: string) => authApi.revokeSession(sessionId),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["sessions"] }),
   });
 }
@@ -28,9 +22,7 @@ export function useRevokeSession() {
 export function useRevokeOtherSessions() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async () => {
-      await api.delete("/auth/sessions");
-    },
+    mutationFn: () => authApi.revokeOtherSessions(),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["sessions"] }),
   });
 }

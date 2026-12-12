@@ -86,7 +86,7 @@ export const LIMITS = {
   paginationMax: 100,
 } as const;
 
-/** Board templates available from the dashboard. */
+/** Board templates available from the dashboard and board creation modal. */
 export const BOARD_TEMPLATES = [
   "blank",
   "brainstorm",
@@ -96,6 +96,33 @@ export const BOARD_TEMPLATES = [
   "mindmap",
 ] as const;
 export type BoardTemplate = (typeof BOARD_TEMPLATES)[number];
+
+export interface BoardTemplateMeta {
+  id: BoardTemplate;
+  label: string;
+  shortLabel: string;
+  emoji: string;
+  colors: readonly [string, string];
+}
+
+export const BOARD_TEMPLATE_LIST: readonly BoardTemplateMeta[] = [
+  { id: "blank", label: "Blank board", shortLabel: "Blank", emoji: "⬜", colors: ["#9CA3AF", "#D1D5DB"] },
+  { id: "brainstorm", label: "Brainstorm", shortLabel: "Brainstorm", emoji: "💡", colors: ["#FDE68A", "#FBBF24"] },
+  { id: "retro", label: "Retro", shortLabel: "Retro", emoji: "🌤", colors: ["#BBF7D0", "#4ADE80"] },
+  { id: "flowchart", label: "Flowchart", shortLabel: "Flowchart", emoji: "🔀", colors: ["#BFDBFE", "#60A5FA"] },
+  { id: "kanban", label: "Kanban", shortLabel: "Kanban", emoji: "📋", colors: ["#FBCFE8", "#F472B6"] },
+  { id: "mindmap", label: "Mind map", shortLabel: "Mind map", emoji: "🧠", colors: ["#DDD6FE", "#A78BFA"] },
+] as const;
+
+/** Shared sticky-note palette for templates and the canvas toolbar. */
+export const STICKY_COLORS = [
+  "#FDE68A",
+  "#BBF7D0",
+  "#BFDBFE",
+  "#FBCFE8",
+  "#DDD6FE",
+  "#FED7AA",
+] as const;
 
 /** Workspace theme accent choices (marketing-grade gradients derive from these). */
 export const WORKSPACE_THEME_COLORS = [
